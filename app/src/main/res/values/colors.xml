@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- text colours -->
+    <color name="app_blue">#D1EFFF</color>
+
+    <color name="dashboard_blue">#2B83D2</color>
+
+    // text colours
+    <color name="purple_text">#7247CB</color>
+    <color name="pink_text">#FF78BB</color>
+    <color name="orange_text">#FF972B</color>
+    <color name="green_text">#5EAF5F</color>
+
+    <!-- bubble colours -->
+    <color name="purple_bubble">#D1BBFF</color>
+    <color name="pink_bubble">#FFCBE5</color>
+    <color name="orange_bubble">#FFC580</color>
+    <color name="green_bubble">#9CED9C</color>
+
+    <color name="bluebackgroundcolour">#C4E3FF</color>
+    <color name="bluebackground">#C4E3FF</color>
+    <color name="greybuttoncolor">#E8E8E8</color>
+    <color name="greybuttontextcolor">#464646</color>
+    <color name="bluebuttontextcolor">#388FDD</color>
+
+    <color name="lightblue_main_color">#C4E3FF</color>
+
+    <!-- searched transaction item text colours -->
+    <color name="searched_expense_item_text_orange">#FF9200</color>
+    <color name="searched_expense_item_text_pink">#FF78BB</color>
+    <color name="searched_expense_item_text_green">#408340</color>
+    <color name="searched_expense_item_text_purple">#915CFF</color>
+    <color name="searched_expense_item_text_yellow">#FFCF00</color>
+    <color name="searched_expense_item_text_red">#CB2A1B</color>
+    <color name="searched_expense_item_text_light_blue">#364494</color>
+    <color name="searched_expense_item_text_dark_blue">#5DB2FF</color>
+    <color name="searched_expense_item_text_default">#606060</color>
+
+
+
+
+    <!-- searched transaction item background colours -->
+    <color name="category_item_background_orange">#FFB149</color>
+    <color name="category_item_background_pink">#FFCBE5</color>
+    <color name="category_item_background_green">#9CED9C</color>
+    <color name="category_item_background_purple">#D1BBFF</color>
+    <color name="category_item_background_yellow">#FFE786</color>
+    <color name="category_item_background_default">#C4E3FF</color>
+
+    <!-- searched transaction item text colours -->
+
+    <color name="category_item_text_orange">#FF9200</color>
+    <color name="category_item_text_pink">#FF78BB</color>
+    <color name="category_item_text_green">#408340</color>
+    <color name="category_item_text_yellow">#915CFF</color>
+    <!-- <color name="searched_expense_item_text_yellow">#FFCF00</color>
+    <color name="searched_expense_item_text_red">#CB2A1B</color>
+    <color name="searched_expense_item_text_light_blue">#364494</color>
+    <color name="searched_expense_item_text_dark_blue">#5DB2FF</color> -->
+    <color name="category_item_text_default">#606060</color>
+</resources>
