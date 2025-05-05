@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.chaching2.R
+import com.example.chaching2.activities.MainActivity
 import com.example.chaching2.data.viewmodel.TransactionViewModel
 import com.example.chaching2.fragments.transactions.TransactionAdapter
 import java.text.SimpleDateFormat
@@ -49,6 +50,14 @@ class SearchFragment : Fragment() {
         resultsTextView = view.findViewById(R.id.results_tv)
         recyclerView = view.findViewById(R.id.searchedExpensesRecyclerView)
 
+        val backButton = view.findViewById<LinearLayout>(R.id.backButton)
+
+        backButton.setOnClickListener {
+            (requireActivity() as? MainActivity)?.apply {
+                setUpNavigation()
+                setSelectedTab("home")
+            }
+        }
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         transactionViewModel.getDistinctCategories().observe(viewLifecycleOwner) { categories ->

@@ -21,6 +21,13 @@ interface TransactionDAO {
     @Query("SELECT * FROM transactions WHERE userId = :userId ORDER BY userId DESC")
     fun getTransactionsForUser(userId: Long): LiveData<List<Transaction>>
 
+    @Query("SELECT * FROM transactions")
+    suspend fun getAllTransactions(): List<Transaction>
+
+    @Query("UPDATE transactions SET categoryIcon = :icon WHERE transactionId = :id")
+    suspend fun updateCategoryIcon(id: Long, icon: Int)
+
+
     /*@Query("""
         SELECT * FROM transactions
         WHERE userId = :userId

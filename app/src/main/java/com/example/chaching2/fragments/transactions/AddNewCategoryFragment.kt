@@ -1,6 +1,5 @@
 package com.example.chaching2.fragments.transactions
 
-import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -37,7 +36,7 @@ class AddNewCategoryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         //Back Button OnClick Listener
-        val backButton = view.findViewById<ImageView>(R.id.backbutton)
+        val backButton = view.findViewById<ImageView>(R.id.backbutton_transaction)
         backButton.setOnClickListener {
             parentFragmentManager.popBackStack()
         }

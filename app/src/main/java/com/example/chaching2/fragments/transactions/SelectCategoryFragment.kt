@@ -1,25 +1,19 @@
 package com.example.chaching2.fragments.transactions
 
-import android.R.attr.name
 import android.os.Bundle
-import android.view.Gravity
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.example.chaching2.R
 import com.example.chaching2.data.viewmodel.SharedCategoryViewModel
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.chaching2.Category
-import com.example.chaching2.fragments.transactions.CategoryAdapter
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -72,7 +66,7 @@ class SelectCategoryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val backButton = view.findViewById<ImageView>(R.id.backbutton)
+        val backButton = view.findViewById<ImageView>(R.id.backbutton_transaction)
         backButton.setOnClickListener {
             parentFragmentManager.popBackStack()
         }

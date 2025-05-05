@@ -45,7 +45,7 @@
                         android:layout_weight="1" />
 
                     <ImageButton
-                        android:id="@+id/backbutton"
+                        android:id="@+id/backbutton_transaction"
                         android:layout_width="52dp"
                         android:layout_height="50dp"
                         android:layout_gravity="center_vertical"

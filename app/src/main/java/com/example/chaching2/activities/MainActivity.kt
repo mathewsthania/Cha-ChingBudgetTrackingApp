@@ -7,13 +7,17 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import android.view.View
+import androidx.lifecycle.lifecycleScope
 import com.example.chaching2.R
+import com.example.chaching2.data.AppDatabase
 import com.example.chaching2.fragments.overview.DashboardFragment
 import com.example.chaching2.fragments.authentication.SignInFragment
 import com.example.chaching2.fragments.authentication.WelcomePageFragment
 import com.example.chaching2.fragments.home.HomeFragment
 import com.example.chaching2.fragments.profile.ProfileFragment
 import com.example.chaching2.fragments.rewards.RewardsFragment
+import com.example.chaching2.utils.mapCategoryIconStringToResId
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -34,21 +38,32 @@ class MainActivity : AppCompatActivity() {
             /*showNavigation(true)*/
             setUpNavigation()
             setSelectedTab("Home")
-            showNavigation(true)
+            showNavigation(show = true)
         } else {
             supportFragmentManager.beginTransaction().replace(R.id.fragment_container,
                 SignInFragment())
                 .commit()
-            showNavigation(false)
+            showNavigation(show = false)
         }
 
+        lifecycleScope.launch {
+            val db = AppDatabase.getDatabase(applicationContext)
+            val dao = db.transactionDAO()
+
+            val transactions = dao.getAllTransactions() // You may need to expose this in DAO
+            transactions.forEach { tx ->
+                val mappedIcon = mapCategoryIconStringToResId(tx.categoryIconString)
+                if (mappedIcon != null) {
+                    dao.updateCategoryIcon(tx.transactionId, mappedIcon)
+                }
+            }
+        }
     }
 
     fun showNavigation(show: Boolean) {
         val nav = findViewById<LinearLayout>(R.id.customBottomNav)
         nav.visibility = if (show) View.VISIBLE else View.GONE
     }
-
 
     fun setUpNavigation(){
         findViewById<LinearLayout>(R.id.customBottomNav).visibility = View.VISIBLE
@@ -104,6 +119,7 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, HomeFragment())
                     .commit()
+                    showNavigation(true)
             }
 
             "overview" -> {
@@ -115,6 +131,7 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, DashboardFragment())
                     .commit()
+                    showNavigation(true)
             }
 
             "rewards" -> {
@@ -126,6 +143,7 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, RewardsFragment())
                     .commit()
+                    showNavigation(true)
             }
 
             "profile" -> {
@@ -137,6 +155,7 @@ class MainActivity : AppCompatActivity() {
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, ProfileFragment())
                     .commit()
+                    showNavigation(true)
             }
         }
     }

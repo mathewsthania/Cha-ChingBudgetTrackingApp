@@ -36,6 +36,7 @@ data class Transaction (
     // Nullable: receipt image, category id, and description
     val receiptImage: String? = null,
     val categoryName: String? = null,
-    val categoryIcon: String? = null,
+    val categoryIcon: Int?,
+    val categoryIconString: String? = null,
     val note: String? = null
 )

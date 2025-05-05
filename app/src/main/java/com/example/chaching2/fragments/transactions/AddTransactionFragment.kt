@@ -36,6 +36,8 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
     private var transactionType: String = "Expense"
     private lateinit var db: AppDatabase
 
+    private var categoryIconResId: Int? = null
+
     private val pickFileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.data?.let { uri ->
@@ -50,6 +52,16 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
             val fileName = getFileNameFromUri(requireContext(), cameraImageUri)
             textViewFileName.text = fileName
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (activity as? MainActivity)?.showNavigation(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        (activity as? MainActivity)?.showNavigation(true)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,22 +87,36 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+
+        (activity as? MainActivity)?.showNavigation(false)
         db = AppDatabase.getDatabase(requireContext())
 
-        val backButton = view.findViewById<ImageView>(R.id.backbutton)
+        val backButton = view.findViewById<ImageView>(R.id.backbutton_transaction)
         val chooseDate = view.findViewById<ImageButton>(R.id.calendar_icon)
+
         val dateChosen = view.findViewById<TextView>(R.id.date)
+        dateChosen.text = formatTimestampToDate(System.currentTimeMillis())
+
         val incomeButton = view.findViewById<Button>(R.id.income_button)
         val expenseButton = view.findViewById<Button>(R.id.expense_button)
         val categoryChosen = view.findViewById<TextView>(R.id.select_category)
         val chooseCategory = view.findViewById<ImageButton>(R.id.dropdown_menu_icon)
         val amount = view.findViewById<TextInputEditText>(R.id.amountInput)
         val transNote = view.findViewById<TextInputEditText>(R.id.note)
+
         val time = view.findViewById<TextView>(R.id.time)
+        time.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Calendar.getInstance().time)
+
         val addButton = view.findViewById<Button>(R.id.add_button)
         textViewFileName = view.findViewById(R.id.attach_image_receipt)
 
-        backButton.setOnClickListener { parentFragmentManager.popBackStack() }
+
+        backButton.setOnClickListener {
+            (requireActivity() as? MainActivity)?.apply {
+                setUpNavigation()
+                setSelectedTab("home")
+            }
+        }
 
         chooseDate.setOnClickListener {
             val calendarDialog = AddTransactionCalendarDialogFragment.newInstance("param1", "param2") { selectedDate ->
@@ -123,12 +149,15 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
             val fragment = SelectCategoryFragment()
             requireActivity().supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)
                 .commit()
         }
 
         parentFragmentManager.setFragmentResultListener("category_chosen", viewLifecycleOwner) { _, bundle ->
             val category = bundle.getString("category")
+            val iconResId = bundle.getInt("iconResId", -1)
             categoryChosen.text = category
+            categoryIconResId = if (iconResId != -1) iconResId else null
         }
 
         addButton.setOnClickListener {
@@ -148,11 +177,6 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                 System.currentTimeMillis()
             }
 
-            if (time.text.isNullOrEmpty()) {
-                val currentTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Calendar.getInstance().time)
-                time.text = currentTime
-            }
-
             val transaction = Transaction(
                 userId = userId,
                 amount = amount.text.toString().toDoubleOrNull() ?: 0.0,
@@ -161,7 +185,7 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                 type = transactionType,
                 receiptImage = textViewFileName.text.toString(),
                 categoryName = categoryChosen.text.toString(),
-                categoryIcon = null,
+                categoryIcon = categoryIconResId,
                 note = transNote.text.toString()
             )
 
@@ -241,5 +265,16 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                 instance
             }
         }
+    }
+
+
+    private fun convertDateToTimestamp(dateString: String): Long {
+        val format = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
+        return format.parse(dateString)?.time ?: System.currentTimeMillis()
+    }
+
+    private fun formatTimestampToDate(timestamp: Long): String {
+        val format = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
+        return format.format(Date(timestamp))
     }
 }

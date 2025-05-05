@@ -29,15 +29,12 @@ class TutorialPage4Fragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_tutorial_page4, container, false)
 
-        val btnNext1 = view.findViewById<LinearLayout>(R.id.nextButton4)
-
-        btnNext1.setOnClickListener {
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, HomeFragment())
-                .addToBackStack(null)
-                .commit()
-        }
+        val btnNext = view.findViewById<LinearLayout>(R.id.nextButton4)
         val skipButton = view.findViewById<TextView>(R.id.skipButton4)
+
+        btnNext.setOnClickListener {
+            goToHome()
+        }
 
         skipButton.setOnClickListener {
             goToHome()
@@ -50,6 +47,7 @@ class TutorialPage4Fragment : Fragment() {
         val activity = requireActivity() as MainActivity
         activity.setUpNavigation()
         activity.setSelectedTab("home")
+        activity.showNavigation(true)
     }
 
     companion object {

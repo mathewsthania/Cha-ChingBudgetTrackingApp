@@ -63,7 +63,7 @@ class SelectIconFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val backButton = view.findViewById<ImageView>(R.id.backbutton)
+        val backButton = view.findViewById<ImageView>(R.id.backbutton_transaction)
         backButton.setOnClickListener {
             parentFragmentManager.popBackStack()
         }

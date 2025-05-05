@@ -104,15 +104,13 @@ class SignUpFragment : Fragment() {
                         }
 
                         withContext(Dispatchers.Main) {
-                            val prefs = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-                            prefs.edit()
-                                .putBoolean("is_logged_in", true)
-                                .putLong("USER_ID", userId)
-                                .apply()
-
                             val session = SessionManager(requireContext())
                             session.saveUsername(username)
                             session.saveName(name)
+                            session.saveUserId(userId)
+
+                            val sharedPref = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                            sharedPref.edit().putLong("userId", userId).apply()
 
                             parentFragmentManager.beginTransaction()
                                 .replace(R.id.fragment_container, TutorialPage1Fragment())
