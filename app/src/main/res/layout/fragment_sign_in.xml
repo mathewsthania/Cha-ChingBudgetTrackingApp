@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FRAGMENT BACKGROUND -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#C5E3FF">
+
+    <!-- Main White Box -->
+    <LinearLayout
+        android:id="@+id/white_Box"
+        android:layout_width="match_parent"
+        android:layout_height="865dp"
+        android:orientation="vertical"
+        android:background="@drawable/signupin_white_widget"
+        android:layout_marginTop="180dp"
+        android:paddingTop="28dp"
+        android:gravity="center_horizontal">
+
+        <!-- Sign In Header -->
+        <TextView
+            android:id="@+id/signIn_Header"
+            android:layout_width="320dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="@font/fredoka_medium"
+            android:text="Sign In"
+            android:textColor="@color/black"
+            android:textSize="36sp" />
+
+        <!-- SPACE BETWEEN SIGN IN HEADER AND USERNAME HEADER -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="30dp" />
+
+        <!-- Username header text -->
+        <TextView
+            android:id="@+id/username_Header"
+            android:layout_width="318dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/fredoka"
+            android:text="Username"
+            android:textColor="#3C3C3C"
+            android:textSize="20sp" />
+
+        <!-- SPACE BETWEEN USERNAME HEADER AND USERNAME FIELD -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="15dp" />
+
+        <!-- Username Field/box-->
+        <LinearLayout
+            android:layout_width="315dp"
+            android:layout_height="49dp"
+            android:background="@drawable/signupin_textbox"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <!-- User icon-->
+            <ImageView
+                android:id="@+id/user_Icon"
+                android:layout_width="26dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="22dp"
+                android:src="@drawable/navigation_bar_profile_icon_black" />
+
+
+
+            <!-- INPUT TEXT FOR USERNAME -->
+            <EditText
+                android:id="@+id/username_Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:hint="johndoe"
+                android:background="@android:color/transparent"
+                android:fontFamily="@font/fredoka"
+                android:inputType="text"
+                android:paddingTop="15dp"
+                android:paddingLeft="20dp"
+                android:paddingBottom="15dp"
+                android:drawableTint="#E4E4E4" />
+        </LinearLayout>
+
+        <!-- SPACE BETWEEN USERNAME FIELD AND PASSWORD HEADER -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="31dp" />
+
+        <!-- Password header text -->
+        <TextView
+            android:id="@+id/password_Header"
+            android:layout_width="318dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/fredoka"
+            android:text="Password"
+            android:textColor="#3C3C3C"
+            android:textSize="20sp" />
+
+        <!-- SPACE BETWEEN PASSWORD HEADER AND PASSWORD FIELD -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="10dp" />
+
+        <LinearLayout
+            android:layout_width="315dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Password Field/box-->
+            <LinearLayout
+                android:layout_width="315dp"
+                android:layout_height="49dp"
+                android:background="@drawable/signupin_textbox"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- Lock icon-->
+                <ImageView
+                    android:id="@+id/lock_Icon"
+                    android:layout_width="19dp"
+                    android:layout_height="21dp"
+                    android:layout_marginStart="24dp"
+                    android:src="@drawable/black_lock" />
+
+                <!-- INPUT TEXT FOR PASSWORD -->
+                <EditText
+                    android:id="@+id/password_Input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:hint="**********"
+                    android:background="@android:color/transparent"
+                    android:fontFamily="@font/fredoka"
+                    android:inputType="textPassword"
+                    android:paddingTop="15dp"
+                    android:paddingLeft="20dp"
+                    android:paddingBottom="10dp"
+                    android:drawableTint="#E4E4E4" />
+            </LinearLayout>
+
+            <!-- Forgot Password Button/field-->
+            <Button
+                android:id="@+id/forgotPassword_Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start"
+                android:layout_marginTop="0dp"
+                android:backgroundTint="@android:color/transparent"
+                android:fontFamily="@font/fredoka_semibold"
+                android:gravity="left"
+                android:text="Forgot password?"
+                android:textColor="@color/black"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- SPACE BETWEEN PASSWORD FIELD AND LOG IN BUTTON -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="47dp" />
+
+        <!-- Log In Button/field -->
+        <LinearLayout
+            android:id="@+id/logInButton"
+            android:clickable="true"
+            android:focusable="true"
+            android:layout_width="220dp"
+            android:layout_height="52dp"
+            android:background="@drawable/signupin_button"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <!-- Log in text -->
+            <TextView
+                android:id="@+id/logIn_Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/fredoka_medium"
+                android:text="Log In"
+                android:textAlignment="center"
+                android:textColor="@color/white"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/signUpLink_Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="0dp"
+            android:backgroundTint="@android:color/transparent"
+            android:fontFamily="@font/fredoka_semibold"
+            android:gravity="left"
+            android:text="Don't have an account yet? Sign Up"
+            android:textColor="@color/black"
+            android:textSize="14sp"
+            android:clickable="true"
+            android:focusable="true"/>
+    </LinearLayout>
+
+    <!-- Hanging Circle Shopping Cart/purple icon-->
+    <ImageView
+        android:id="@+id/shoppingCart_Circle"
+        android:layout_width="101dp"
+        android:layout_height="187dp"
+        android:layout_marginTop="0dp"
+        android:layout_marginEnd="20dp"
+        android:src="@drawable/hanging_circle_shopping_cart"
+        android:layout_gravity="top|end" />
+
+    <!-- Hanging Circle Money Bag/pink icon-->
+    <ImageView
+        android:id="@+id/moneyBag_Circle"
+        android:layout_width="128dp"
+        android:layout_height="220dp"
+        android:layout_marginTop="0dp"
+        android:src="@drawable/hanging_circle_moneybag"
+        android:layout_gravity="top|center" />
+
+    <!-- White Circle/Back Arrow icon-->
+    <ImageView
+        android:id="@+id/backButtonWelcome"
+        android:layout_width="42dp"
+        android:layout_height="33dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="15dp"
+        android:layout_marginTop="30dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:src="@drawable/arrow_circle_white_left" />
+
+    <!-- Hanging Circle Home/green icon-->
+    <ImageView
+        android:id="@+id/home_Circle"
+        android:layout_width="98dp"
+        android:layout_height="170dp"
+        android:layout_gravity="top|start"
+        android:src="@drawable/hanging_circle_home"
+        android:layout_marginStart="35dp" />
+</FrameLayout>

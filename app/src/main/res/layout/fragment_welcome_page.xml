@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bluebackground">
+
+    <LinearLayout
+        android:id="@+id/innerLayout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="72dp" />
+
+        <TextView
+            android:id="@+id/textView"
+            android:layout_width="367dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="right"
+            android:fontFamily="@font/fredoka_medium"
+            android:text="Welcome to"
+            android:textColor="@color/white"
+            android:textSize="39sp" />
+
+        <!-- CHACHING HEADER TEXT -->
+        <TextView
+            android:id="@+id/textView2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="@font/fredoka_medium"
+            android:text="Cha-Ching!"
+            android:textColor="@color/white"
+            android:textSize="48sp"
+            android:textStyle="bold" />
+
+        <!-- SPACE BETWEEN TOP AND WELCOME TO -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="40dp" />
+
+        <!-- CHACHING APP LOGO IMAGE  -->
+        <ImageView
+            android:id="@+id/chaching_logo"
+            android:layout_width="451dp"
+            android:layout_height="275dp"
+            android:layout_gravity="center|center_vertical"
+            app:srcCompat="@drawable/light_mode_logo" />
+
+        <!-- SPACE BETWEEN APP LOGO ANF GET STARTED BUTTON-->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="50dp" />
+
+        <!-- GET STARTED BUTTON -->
+        <Button
+            android:id="@+id/getStarted_button"
+            android:layout_width="223dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center|center_vertical"
+            android:backgroundTint="@color/white"
+            android:fontFamily="@font/fredoka_medium"
+            android:text="Get Started"
+            android:textAlignment="center"
+            android:textColor="#4DA0EB"
+            android:textColorLink="#FFFFFF"
+            android:textSize="18sp"
+            android:clickable="true"
+            android:focusable="true"/>
+
+        <!-- SPACE BETWEEN GET STARTED BUTTON AND DESCRIPTION -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="20dp" />
+
+        <!-- DESCRIPTION TEXT - APP -->
+        <TextView
+            android:id="@+id/textView3"
+            android:layout_width="216dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:fontFamily="@font/fredoka_regular"
+            android:text="Take control of your finances - track, manage, and save with ease!"
+            android:textAlignment="center"
+            android:textColor="#6D6D6D"
+            android:textStyle="normal" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

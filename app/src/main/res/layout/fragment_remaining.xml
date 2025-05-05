@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F9FAFF"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Month Header -->
+
+        <!-- BUDGET BLOCKS FOR ALL CATEGORIES -->
+        <!-- FOOD AND GROCERIES BUDGET BLOCK -->
+        <LinearLayout
+            android:id="@+id/fandg_block"
+            android:layout_width="350dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/budget_section_shape"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- FOOD AND GROCERIES HEADER BIG-->
+                <TextView
+                    android:id="@+id/fandG_Header_Big"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Food and Groceries"
+                    android:textColor="#007BFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- SPACE BETWEEN HEADER AND MONEY LEFT (R) -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!-- FOOD AND GROCERIES MONEY LEFT/ MONEY OVER -->
+                <TextView
+                    android:id="@+id/fandg_Money_Left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#444"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <!-- LINE INSIDE BUDGET BLOCKS -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="#CCCCCC" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- FOOD AND GROCERIES HEADER SMALL-->
+                <TextView
+                    android:id="@+id/fandG_Header_Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Food and Groceries"
+                    android:textColor="#444"
+                    android:textSize="18sp" />
+
+                <!-- FOOD AND GROCERIES BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:id="@+id/fandg_Money_Spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/blue_budget_bubble"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="R0"
+                    android:textColor="#007BFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- HOUSING BUDGET BLOCK -->
+        <LinearLayout
+            android:id="@+id/housing_block"
+            android:layout_width="350dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/budget_section_shape"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- HOUSING HEADER BIG -->
+                <TextView
+                    android:id="@+id/housing_Header_Big"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Housing"
+                    android:textColor="#007BFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- SPACE BETWEEN HEADER AND MONEY LEFT (R) -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!-- HOUSING MONEY LEFT/ MONEY OVER -->
+                <TextView
+                    android:id="@+id/housing_Money_Left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#444"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <!-- LINE INSIDE BUDGET BLOCKS -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="#CCCCCC" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- HOUSING HEADER SMALL -->
+                <TextView
+                    android:id="@+id/housing_Header_Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Housing"
+                    android:textColor="#444"
+                    android:textSize="18sp" />
+
+                <!-- HOUSING BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:id="@+id/housing_Money_Spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/blue_budget_bubble"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="R0"
+                    android:textColor="#007BFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- TRANSPORTATION BUDGET BLOCK -->
+        <LinearLayout
+            android:id="@+id/transportation_Block"
+            android:layout_width="350dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/budget_section_shape"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- TRANSPORTATION HEADER BIG -->
+                <TextView
+                    android:id="@+id/transportation_Header_Big"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Transportation"
+                    android:textColor="#007BFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- SPACE BETWEEN HEADER AND MONEY LEFT (R) -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!-- TRANSPORTATION MONEY LEFT/ MONEY OVER -->
+                <TextView
+                    android:id="@+id/transportation_Money_Left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#444"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <!-- LINE INSIDE BUDGET BLOCKS -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="#CCCCCC" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- TRANSPORTATION HEADER SMALL -->
+                <TextView
+                    android:id="@+id/transportation_Header_Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Transportation"
+                    android:textColor="#444"
+                    android:textSize="18sp" />
+
+                <!-- TRANSPORTATION BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:id="@+id/transportation_Money_Spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/blue_budget_bubble"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="R0"
+                    android:textColor="#007BFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- HEALTHCARE BUDGET BLOCK -->
+        <LinearLayout
+            android:layout_width="350dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/budget_section_shape"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <LinearLayout
+                android:id="@+id/healthcare_Block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- HEALTHCARE HEADER BIG -->
+                <TextView
+                    android:id="@+id/healthcare_Header_Big"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Healthcare"
+                    android:textColor="#007BFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- SPACE BETWEEN HEADER AND MONEY LEFT (R) -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!-- HEALTHCARE MONEY LEFT/ MONEY OVER -->
+                <TextView
+                    android:id="@+id/healthcare__Money_Left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#444"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <!-- LINE INSIDE BUDGET BLOCKS -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#CCCCCC"
+                android:layout_marginVertical="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="4dp">
+
+                <!-- HEALTHCARE HEADER SMALL -->
+                <TextView
+                    android:id="@+id/healthcare_Header_Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Healthcare"
+                    android:textColor="#444"
+                    android:textSize="18sp" />
+
+                <!-- HEALTHCARE BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:id="@+id/healthcare_Money_Spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/blue_budget_bubble"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="R0"
+                    android:textColor="#007BFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- LIFESTYLE BUDGET BLOCK -->
+        <LinearLayout
+            android:id="@+id/lifestyle_Block"
+            android:layout_width="350dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/budget_section_shape"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- LIFESTYLE HEADER BIG -->
+                <TextView
+                    android:id="@+id/lifestyle_Header_Big"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Lifestyle"
+                    android:textColor="#007BFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- SPACE BETWEEN HEADER AND MONEY LEFT (R) -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!-- LIFESTYLE MONEY LEFT/ MONEY OVER -->
+                <TextView
+                    android:id="@+id/lifestyle_Money_Left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="26dp"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#444"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <!-- LINE INSIDE BUDGET BLOCKS -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="#CCCCCC" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- LIFESTYLE HEADER SMALL -->
+                <TextView
+                    android:id="@+id/lifestyle_Header_Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Lifestyle"
+                    android:textColor="#444"
+                    android:textSize="18sp" />
+
+                <!-- LIFESTYLE BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:id="@+id/lifestyle_Money_Spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/blue_budget_bubble"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="R0"
+                    android:textColor="#007BFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+
+        <!-- ENTERTAINMENT AND LEISURE BLOCK -->
+        <LinearLayout
+            android:layout_width="350dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/budget_section_shape"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- ENTERTAINMENT AND LEISURE HEADER BIG -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Entertainment and Leisure"
+                    android:textColor="#007BFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- SPACE BETWEEN HEADER AND MONEY LEFT (R) -->
+                <TextView
+                    android:id="@+id/entertain_Money_Left"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!-- HEALTHCARE BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#444"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <!-- LINE INSIDE BUDGET BLOCKS -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#CCCCCC"
+                android:layout_marginVertical="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="4dp">
+
+                <!-- ENTERTAINMENT AND LEISURE HEADER SMALL -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Entertainment and Leisure"
+                    android:textColor="#444"
+                    android:textSize="18sp" />
+
+                <!-- ENTERTAINMENT AND LEISURE BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:id="@+id/entertain_Money_Spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#007BFF"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:textSize="16sp"
+                    android:background="@drawable/blue_budget_bubble"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

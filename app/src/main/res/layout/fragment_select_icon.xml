@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/SelectIconLinearLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".fragments.transactions.select_icon_fragment">
+
+
+    <Space
+        android:layout_width="409dp"
+        android:layout_height="42dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal">
+
+        <Space
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/backbutton"
+            android:layout_width="52dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center_vertical"
+            android:background="@null"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/arrow_circle_black_left" />
+
+        <Space
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/addTransactionHeading"
+            android:layout_width="320dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal|center_vertical"
+            android:fontFamily="@font/fredoka"
+            android:text="Select an Icon"
+            android:textColor="@color/black"
+            android:textSize="30sp" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="31dp" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="686dp"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/bluebackgroundcolour"
+            android:orientation="vertical">
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="30dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon1"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon"
+                    android:tag="@drawable/category_choose_icon"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon2"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2"
+                    android:tag="@drawable/category_choose_icon2"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon3"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon3"
+                    android:tag="@drawable/category_choose_icon3"/>
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon4"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon4"
+                    android:tag="@drawable/category_choose_icon4" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon5"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon5"
+                    android:tag="@drawable/category_choose_icon5"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon6"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon6"
+                    android:tag="@drawable/category_choose_icon6"/>
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon7"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon7"
+                    android:tag="@drawable/category_choose_icon7"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon8"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon8"
+                    android:tag="@drawable/category_choose_icon8"/>
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon9"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon9"
+                    android:tag="@drawable/category_choose_icon9"/>
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon10"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_0"
+                    android:tag="@drawable/category_choose_icon1_0"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon11"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_1"
+                    android:tag="@drawable/category_choose_icon1_1"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon12"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_2"
+                    android:tag="@drawable/category_choose_icon1_2"/>
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon13"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_3"
+                    android:tag="@drawable/category_choose_icon1_3"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon14"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_4"
+                    android:tag="@drawable/category_choose_icon1_4"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon15"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_5"
+                    android:tag="@drawable/category_choose_icon1_5"/>
+
+                <Space
+                    android:layout_width="21dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon16"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_6"
+                    android:tag="@drawable/category_choose_icon1_6"/>
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon17"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_0"
+                    android:tag="@drawable/category_choose_icon2_0"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon18"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_9"
+                    android:tag="@drawable/category_choose_icon1_9"/>
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon19"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_8"
+                    android:tag="@drawable/category_choose_icon1_8"/>
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon20"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon1_7"
+                    android:tag="@drawable/category_choose_icon1_7"/>
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon21"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_1"
+                    android:tag="@drawable/category_choose_icon2_1"/>
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon22"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_2"
+                    android:tag="@drawable/category_choose_icon2_2" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon23"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_3"
+                    android:tag="@drawable/category_choose_icon2_3" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon24"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_4"
+                    android:tag="@drawable/category_choose_icon2_4" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="157dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon25"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_8"
+                    android:tag="@drawable/category_choose_icon2_8" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon26"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_7"
+                    android:tag="@drawable/category_choose_icon2_7" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/icon27"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_6"
+                    android:tag="@drawable/category_choose_icon2_6" />
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/icon28"
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:src="@drawable/category_choose_icon2_5"
+                    android:tag="@drawable/category_choose_icon2_5" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

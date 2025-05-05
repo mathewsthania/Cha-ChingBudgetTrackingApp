@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/searchExpenseFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Top Navigation Bar -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/topNavBar"
+        android:layout_width="match_parent"
+        android:layout_height="130dp"
+        android:background="@drawable/round_shape_top_nav">
+
+        <LinearLayout
+            android:id="@+id/searchArrowButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="50dp"
+            android:background="@drawable/arrow_circle_black_left"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:contentDescription="back button"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Main Content -->
+    <LinearLayout
+        android:layout_width="380dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:orientation="vertical">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <Space android:layout_width="match_parent" android:layout_height="35dp" />
+
+                <!-- Search Box -->
+                <LinearLayout
+                    android:layout_width="350dp"
+                    android:layout_height="230dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/search_expense_background"
+                    android:orientation="vertical">
+
+                    <Space android:layout_width="match_parent" android:layout_height="25dp" />
+
+                    <TextView
+                        android:id="@+id/textView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/fredoka_medium"
+                        android:text="Search Expenses"
+                        android:textColor="#413B3B"
+                        android:textSize="20sp" />
+
+                    <Space android:layout_width="match_parent" android:layout_height="18dp" />
+
+                    <LinearLayout
+                        android:layout_width="330dp"
+                        android:layout_height="3dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/white_line_background"
+                        android:orientation="vertical" />
+
+                    <Space android:layout_width="match_parent" android:layout_height="25dp" />
+
+                    <!-- From and To Date Search -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:orientation="horizontal">
+
+                        <Space android:layout_width="24dp" android:layout_height="match_parent" />
+
+                        <LinearLayout
+                            android:id="@+id/fromDateSearch"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_width="130dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/search_expense_date_button_background_white"
+                            android:orientation="horizontal">
+
+                            <Space android:layout_width="20dp" android:layout_height="match_parent" />
+
+                            <TextView
+                                android:id="@+id/fromDateTextView"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:fontFamily="@font/fredoka_regular"
+                                android:text="From"
+                                android:textColor="#464646"
+                                android:textSize="16sp" />
+
+                            <Space android:layout_width="38dp" android:layout_height="match_parent" />
+
+                            <ImageView
+                                android:id="@+id/fromCalendarIcon"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:contentDescription="calendar"
+                                android:layout_gravity="center"
+                                android:src="@drawable/calender_icon_black" />
+                        </LinearLayout>
+
+                        <Space android:layout_width="30dp" android:layout_height="match_parent" />
+
+                        <LinearLayout
+                            android:id="@+id/toDateSearch"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:layout_width="130dp"
+                            android:layout_height="48dp"
+                            android:layout_gravity="right"
+                            android:background="@drawable/search_expense_date_button_background_white"
+                            android:orientation="horizontal">
+
+                            <Space android:layout_width="20dp" android:layout_height="match_parent" />
+
+                            <TextView
+                                android:id="@+id/toDateTextView"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:fontFamily="@font/fredoka_regular"
+                                android:text="To"
+                                android:textColor="#464646"
+                                android:textSize="16sp" />
+
+                            <Space android:layout_width="55dp" android:layout_height="match_parent" />
+
+                            <ImageView
+                                android:id="@+id/toCalendarIcon"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/calender_icon_black" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <Space android:layout_width="match_parent" android:layout_height="15dp" />
+
+                    <!-- Search Button -->
+                    <LinearLayout
+                        android:id="@+id/searchExpenseButton"
+                        android:layout_width="190dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/lightblue_background"
+                        android:orientation="vertical"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <Space android:layout_width="match_parent" android:layout_height="7dp" />
+
+                        <TextView
+                            android:id="@+id/textView9"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/fredoka"
+                            android:text="Search"
+                            android:textColor="#0057A5"
+                            android:textSize="20sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <Space android:layout_width="match_parent" android:layout_height="15dp" />
+
+                <!-- Category Dropdown -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/category_dropdown_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginHorizontal="20dp">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/category_dropdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:hint="Select category"
+                        android:textColor="@color/black"
+                        android:fontFamily="@font/fredoka_medium"
+                        android:spinnerMode="dropdown"
+                        android:textSize="16sp"
+                        android:background="@drawable/blue_budget_bubble" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- 👇 Added searchTriggerLayout block -->
+                <LinearLayout
+                    android:id="@+id/searchTriggerLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginHorizontal="20dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+
+                </LinearLayout>
+
+                <Space android:layout_width="match_parent" android:layout_height="25dp" />
+
+                <!-- Results Text View -->
+                <TextView
+                    android:id="@+id/results_tv"
+                    android:layout_width="wrap_content"
+                    android:layout_height="21dp"
+                    android:layout_gravity="center"
+                    android:visibility="invisible"
+                    android:fontFamily="@font/fredoka"
+                    android:text="No results found :("
+                    android:textColor="#413B3B"
+                    android:textSize="20sp" />
+
+                <!-- RecyclerView to Display Searched Expenses -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/searchedExpensesRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="16dp"
+                    android:padding="8dp" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+</LinearLayout>

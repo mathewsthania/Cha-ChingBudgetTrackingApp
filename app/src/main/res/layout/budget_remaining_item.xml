@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center">
+
+    <LinearLayout
+        android:layout_width="350dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/budget_section_shape"
+        android:orientation="vertical"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="300dp">
+
+        <!-- FOOD AND GROCERIES BUDGET BLOCK -->
+        <LinearLayout
+            android:id="@+id/default_budget_block"
+            android:layout_width="350dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/budget_section_shape"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- FOOD AND GROCERIES HEADER BIG-->
+                <TextView
+                    android:id="@+id/fandG_Header_Big"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Food and Groceries"
+                    android:textColor="#007BFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <!-- SPACE BETWEEN HEADER AND MONEY LEFT (R) -->
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <!-- FOOD AND GROCERIES MONEY LEFT/ MONEY OVER -->
+                <TextView
+                    android:id="@+id/fandg_Money_Left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:text="R0"
+                    android:textColor="#444"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <!-- LINE INSIDE BUDGET BLOCKS -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="#CCCCCC" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- FOOD AND GROCERIES HEADER SMALL-->
+                <TextView
+                    android:id="@+id/fandG_Header_Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:text="Food and Groceries"
+                    android:textColor="#444"
+                    android:textSize="18sp" />
+
+                <!-- FOOD AND GROCERIES BLUE BLOCK/ MONEY SPENT -->
+                <TextView
+                    android:id="@+id/fandg_Money_Spent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/blue_budget_bubble"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="R0"
+                    android:textColor="#007BFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

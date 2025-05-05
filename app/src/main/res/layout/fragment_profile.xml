@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Top Toolbar / Navbar -->
+    <TextView
+        android:id="@+id/textView12"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="935dp"
+        android:text="profileName"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/toolbar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:background="@drawable/profilepage_navbar"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Dark Mode Switch placed inside Toolbar -->
+        <Switch
+            android:id="@+id/switch_dark_mode"
+            android:layout_height="48dp"
+            android:layout_width="wrap_content"
+            android:text="Dark Mode"
+            android:fontFamily="@font/fredoka_medium"
+            android:layout_gravity="top|right"
+            android:paddingTop="20dp"
+            android:paddingEnd="12dp"
+            android:clickable="true"
+            android:focusable="true" />
+    </androidx.appcompat.widget.Toolbar>
+
+    <!-- Profile Image -->
+    <ImageView
+        android:id="@+id/profileImage"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_marginTop="64dp"
+        android:background="@drawable/circle_background"
+        android:contentDescription="Profile Image"
+        android:scaleType="centerCrop"
+        android:src="@drawable/select_profile_icons"
+        android:clipToOutline="true"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Camera Icon Button -->
+    <ImageButton
+        android:id="@+id/cameraButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/profile_camera_icon"
+        android:contentDescription="Edit Profile Picture"
+        app:layout_constraintBottom_toBottomOf="@id/profileImage"
+        app:layout_constraintEnd_toEndOf="@id/profileImage" />
+
+    <!-- User Name -->
+    <TextView
+        android:id="@+id/profileName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fontFamily="@font/fredoka_regular"
+        android:text="John Doe"
+        android:textColor="#000000"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/profileImage" />
+
+    <!-- Edit Profile -->
+    <TextView
+        android:id="@+id/editProfile"
+        android:layout_width="100dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="4dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:fontFamily="@font/fredoka_medium"
+        android:text="Edit profile"
+        android:textColor="#888888"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/profileName" />
+
+    <!-- Scrollable Profile Details -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/profileNestedScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/editProfile"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="90dp"
+            android:orientation="vertical"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
+
+            <!-- Name Field -->
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/textView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Name"
+                    android:textColor="@color/black"
+                    android:textSize="16sp" />
+
+                <Space
+                    android:layout_width="60dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="John"
+                    android:textColor="#8B8B8B"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="20dp" />
+
+            <!-- Surname Field -->
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/textView4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Surname"
+                    android:textColor="@color/black"
+                    android:textSize="16sp" />
+
+                <Space
+                    android:layout_width="42dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/surname"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Doe"
+                    android:textColor="#8B8B8B"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="20dp" />
+
+            <!-- Username Field -->
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/textView6"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Username"
+                    android:textColor="@color/black"
+                    android:textSize="16sp" />
+
+                <Space
+                    android:layout_width="38dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/usersname"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="johndoe"
+                    android:textColor="#8B8B8B"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="20dp" />
+
+            <!-- Birth Field -->
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/textView8"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Birth"
+                    android:textColor="@color/black"
+                    android:textSize="16sp" />
+
+                <Space
+                    android:layout_width="73dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/birth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="dd/mm/yyyy"
+                    android:textColor="#8B8B8B"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="20dp" />
+
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <FrameLayout
+                    android:layout_width="100dp"
+                    android:layout_height="48dp"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:id="@+id/currency"
+                        android:layout_width="87dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="10dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/fredoka"
+                        android:text="Currency"
+                        android:textColor="@color/black"
+                        android:textSize="16sp" />
+
+                </FrameLayout>
+
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="20dp" />
+
+            <!-- Gender Field -->
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/textView10"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Gender"
+                    android:textColor="@color/black"
+                    android:textSize="16sp" />
+
+                <Space
+                    android:layout_width="50dp"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/gender"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Gender"
+                    android:textColor="#8B8B8B"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="20dp" />
+
+            <!-- Gender Field -->
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <ImageView
+                    android:id="@+id/imageView2"
+                    android:layout_width="48dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    app:srcCompat="@drawable/lock_icon_blue" />
+
+                <TextView
+                    android:id="@+id/confirmPassword"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Change Password"
+                    android:textColor="#0057A5"
+                    android:textSize="16sp" />
+
+                <Space
+                    android:layout_width="73dp"
+                    android:layout_height="match_parent" />
+            </LinearLayout>
+
+            <Space android:layout_width="match_parent" android:layout_height="20dp" />
+
+            <!-- Gender Field -->
+            <LinearLayout
+                android:layout_width="382dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:background="@drawable/profile_textbox"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent" />
+
+                <ImageView
+                    android:id="@+id/imageView3"
+                    android:layout_width="58dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    app:srcCompat="@drawable/logout_icon_red" />
+
+                <TextView
+                    android:id="@+id/logout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:fontFamily="@font/fredoka"
+                    android:text="Logout"
+                    android:textColor="#EB3223"
+                    android:textSize="16sp" />
+
+                <Space
+                    android:layout_width="73dp"
+                    android:layout_height="match_parent" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <!-- The Fixed Add Transactions Floating Add Button -->
+    <!-- The Fixed Add Transactions Floating Add Button -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/profileShareButton"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="30dp"
+        android:layout_marginEnd="20dp"
+        android:background="@drawable/home_add_expense_button_background">
+
+        <LinearLayout
+            android:id="@+id/linearLayout4"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:background="@drawable/share_icon"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

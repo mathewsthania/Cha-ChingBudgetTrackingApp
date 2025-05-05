@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/homeCategoryItem"
+    android:layout_width="150dp"
+    android:layout_height="200dp"
+    android:orientation="vertical"
+    android:background="@drawable/home_category_background_pink"
+    android:padding="12dp"
+    android:elevation="2dp"
+    android:clipToPadding="false"
+    android:clipChildren="false"
+
+    android:layout_marginBottom="8dp"
+    android:layout_marginTop="10dp"
+    android:layout_marginStart="8dp"
+    android:layout_marginEnd="8dp">
+
+    <!-- Spacer -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="20dp" />
+
+    <!-- DefaultCategory Icon -->
+    <ImageView
+        android:id="@+id/categoryIcon"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_gravity="center"
+        android:src="@drawable/category_food_and_groceries"
+        android:scaleType="centerInside" />
+
+    <!-- Spacer -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="15dp" />
+
+    <!-- DefaultCategory Name -->
+    <TextView
+        android:id="@+id/categoryName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="Food and Groceries"
+        android:textColor="#FF78BB"
+        android:fontFamily="@font/fredoka_medium" />
+
+</LinearLayout>

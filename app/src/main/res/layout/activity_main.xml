@@ -1,8 +1,165 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
+    android:id="@+id/dashboardRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".MainActivity"/>
+    android:layout_height="match_parent">
+
+    <!-- CONTENT CONTAINER - TO STORE FRAGMENT PAGES RELEVANT TO EACH PAGE -->
+    <FrameLayout
+        android:id="@+id/fragment_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/customBottomNav"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- BOTTOM NAV BAR -->
+    <LinearLayout
+        android:id="@+id/customBottomNav"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/nav_bar_background_bottom"
+        android:orientation="horizontal"
+        android:layout_margin="12dp"
+        android:elevation="8dp"
+        android:padding="12dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- HOME ICON -->
+        <LinearLayout
+            android:id="@+id/nav_home"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@android:color/transparent">
+
+            <ImageView
+                android:id="@+id/icon_home"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/navigation_bar_home_icon_black" />
+
+            <!-- HOME TEXT -->
+            <TextView
+                android:id="@+id/text_home"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Home"
+                android:fontFamily="@font/fredoka_medium"
+                android:textColor="#000000"
+                android:layout_marginStart="6dp"
+                android:textSize="12sp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:visibility="gone"/>
+        </LinearLayout>
+
+        <!-- OVERVIEW ICON -->
+        <LinearLayout
+            android:id="@+id/nav_overview"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@android:color/transparent">
+
+            <ImageView
+                android:id="@+id/icon_overview"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/navigation_bar_overview_icon_black" />
+
+            <!-- OVERVIEW TEXT -->
+            <TextView
+                android:id="@+id/text_overview"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="12sp"
+                android:text="Overview"
+                android:textColor="#000000"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/fredoka_medium"
+                android:singleLine="true"
+                android:ellipsize="none"
+                android:visibility="gone"/>
+        </LinearLayout>
+
+        <!-- REWARDS -->
+        <LinearLayout
+            android:id="@+id/nav_rewards"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@android:color/transparent">
+
+            <ImageView
+                android:id="@+id/icon_rewards"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/navigation_bar_rewards_icon_black" />
+
+            <!-- REWARDS TEXT -->
+            <TextView
+                android:id="@+id/text_rewards"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="12sp"
+                android:text="Rewards"
+                android:textColor="#000000"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/fredoka_medium"
+                android:singleLine="true"
+                android:ellipsize="none"
+                android:visibility="gone"/>
+        </LinearLayout>
+
+        <!-- PROFILE ICON-->
+        <LinearLayout
+            android:id="@+id/nav_profile"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:padding="8dp"
+            android:background="@android:color/transparent">
+
+            <ImageView
+                android:id="@+id/icon_profile"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/navigation_bar_profile_icon_black" />
+
+            <!-- PROFILE TEXT -->
+            <TextView
+                android:id="@+id/text_profile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Profile"
+                android:textColor="#000000"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/fredoka_medium"
+                android:textSize="12sp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:visibility="gone"/>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

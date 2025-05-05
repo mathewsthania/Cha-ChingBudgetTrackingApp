@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".fragments.profile.ProfilePictureSelectFragment">
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="63dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="81dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="88dp"
+            android:layout_height="38dp"
+            android:src="@drawable/arrow_circle_black_left" />
+
+        <TextView
+            android:id="@+id/textView2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="left"
+            android:fontFamily="@font/fredoka"
+            android:text="Select a Profile Icon"
+            android:textSize="28sp" />
+
+    </LinearLayout>
+
+    <Space
+        android:layout_width="wrap_content"
+        android:layout_height="79dp"
+        android:layout_weight="1" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:contentDescription="scroll"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/frofile_select_background"
+            android:orientation="vertical" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView5"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView6"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_0" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView7"
+                    android:layout_width="100dp"
+                    android:layout_height="179dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_2" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView8"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_3" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView10"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_5" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView11"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_4" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView12"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_6" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView13"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_7" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView14"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_8" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView15"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons1_9" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView16"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_0" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView17"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_2" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView18"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_3" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView19"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_4" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView20"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_5" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="21dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView21"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_6" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView22"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_7" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView23"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_8" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView24"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons2_9" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView25"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons3" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView26"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_default_profile_icons" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView27"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons3_2" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView28"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons4" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView29"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons5" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView30"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons5" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView31"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons6" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView32"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons7" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="136dp"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="20dp"
+                    android:layout_height="20dp" />
+
+                <ImageView
+                    android:id="@+id/imageView33"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:src="@drawable/select_profile_icons8" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView34"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_icons9" />
+
+                <Space
+                    android:layout_width="30dp"
+                    android:layout_height="50dp" />
+
+                <ImageView
+                    android:id="@+id/imageView35"
+                    android:layout_width="100dp"
+                    android:layout_height="172dp"
+                    android:tag="profile_icon"
+                    android:src="@drawable/select_profile_iconss" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>
