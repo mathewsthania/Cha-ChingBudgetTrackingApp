@@ -187,6 +187,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingBottom="30dp">
+
             <TextView
                 android:id="@+id/amount"
                 android:layout_width="353dp"
@@ -194,6 +195,7 @@
                 android:layout_gravity="center_horizontal"
                 android:fontFamily="@font/fredoka_medium"
                 android:text="Amount"
+                android:textColor="@color/black"
                 android:textSize="23sp" />
 
             <androidx.cardview.widget.CardView
@@ -217,13 +219,21 @@
                         android:layout_gravity="center_vertical"
                         android:fontFamily="@font/fredoka_semibold"
                         android:text="  R"
+                        android:textColor="@color/black"
                         android:textSize="30sp" />
+
+                    <Space
+                        android:layout_width="10dp"
+                        android:layout_height="match_parent" />
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/amountInput"
-                        android:layout_width="286dp"
-                        android:layout_height="72dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:hint="1400.00"
+                        android:fontFamily="@font/fredoka"
                         android:layout_weight="1"
+                        android:background="@android:color/transparent"
                         android:ems="10"
                         android:contentDescription="amount input"
                         android:inputType="numberDecimal" />
@@ -232,7 +242,7 @@
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="30dp" />
+                android:layout_height="25dp" />
 
             <TextView
                 android:id="@+id/attach_image"
@@ -241,6 +251,7 @@
                 android:layout_gravity="center_horizontal"
                 android:fontFamily="@font/fredoka_medium"
                 android:text="Attach Image"
+                android:textColor="@color/black"
                 android:textSize="23sp" />
 
             <androidx.cardview.widget.CardView
@@ -282,7 +293,7 @@
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="30dp" />
+                android:layout_height="25dp" />
 
             <TextView
                 android:id="@+id/category"
@@ -291,6 +302,7 @@
                 android:layout_gravity="center_horizontal"
                 android:fontFamily="@font/fredoka_medium"
                 android:text="Category"
+                android:textColor="@color/black"
                 android:textSize="23sp" />
 
             <androidx.cardview.widget.CardView
@@ -310,22 +322,20 @@
 
                     <TextView
                         android:id="@+id/select_category"
-                        android:layout_width="207dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
                         android:layout_weight="1"
+                        android:layout_gravity="center_vertical"
                         android:fontFamily="@font/fredoka_regular"
                         android:text="Select a Category"
-                        android:textAlignment="center"
                         android:textColor="#A7464646"
                         android:textSize="20sp" />
 
                     <ImageButton
                         android:id="@+id/dropdown_menu_icon"
-                        android:layout_width="103dp"
-                        android:layout_height="35dp"
-                        android:layout_gravity="center_vertical"
-                        android:layout_weight="1"
+                        android:layout_width="30dp"
+                        android:layout_height="25dp"
+                        android:layout_gravity="center"
                         android:paddingTop="10dp"
                         android:background="@null"
                         android:rotation="90"
@@ -337,7 +347,7 @@
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="30dp" />
+                android:layout_height="25dp" />
 
             <TextView
                 android:id="@+id/add_note"
@@ -346,11 +356,12 @@
                 android:layout_gravity="center_horizontal"
                 android:fontFamily="@font/fredoka_medium"
                 android:text="Add Note (Optional)"
+                android:textColor="@color/black"
                 android:textSize="23sp" />
 
             <androidx.cardview.widget.CardView
                 android:layout_width="350dp"
-                android:layout_height="55dp"
+                android:layout_height="100dp"
                 android:layout_gravity="center_horizontal"
                 app:cardBackgroundColor="@color/bluebackgroundcolour"
                 app:cardCornerRadius="20dp">
@@ -363,21 +374,19 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/note"
-                        android:layout_width="wrap_content"
-                        android:layout_height="85dp"
-                        android:layout_gravity="center_vertical"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:fontFamily="@font/fredoka_regular"
-                        android:text="Note"
-                        android:textAlignment="center"
-                        android:textColor="#A7464646"
-                        android:textSize="20sp"/>
+                        android:hint="Note"
+                        android:background="@android:color/transparent"
+                        android:textAlignment="center"/>
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="24dp" />
+                android:layout_height="25dp" />
 
             <Button
                 android:id="@+id/add_button"

@@ -27,20 +27,6 @@ interface TransactionDAO {
     @Query("UPDATE transactions SET categoryIcon = :icon WHERE transactionId = :id")
     suspend fun updateCategoryIcon(id: Long, icon: Int)
 
-
-    /*@Query("""
-        SELECT * FROM transactions
-        WHERE userId = :userId
-          AND categoryId = :categoryId
-          AND date BETWEEN :startDate AND :endDate
-    """)
-    suspend fun getTransactionsForCategoryInRange(
-        userId: Long,
-        categoryId: Long,
-        startDate: String,
-        endDate: String
-    ): List<Transaction>*/
-
     @Query("""
     SELECT * FROM transactions 
     WHERE userId = :userId 
