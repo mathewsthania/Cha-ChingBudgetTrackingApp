@@ -7,7 +7,6 @@ import androidx.room.PrimaryKey
 
 @Entity(
     tableName = "transactions",
-
     foreignKeys = [
         ForeignKey(
             entity = User::class,
@@ -18,25 +17,27 @@ import androidx.room.PrimaryKey
     ],
     indices = [Index(value = ["userId"])]
 )
+data class Transaction(
 
-// Transaction Model
-data class Transaction (
-    // Transaction Properties
+    @PrimaryKey(autoGenerate = true)
+    var transactionId: Long = 0,
 
-    // Transaction Primary Key
-    @PrimaryKey(autoGenerate = true) val transactionId: Long = 0,
+    var userId: Long = 0,
+    var amount: Double = 0.0,
+    var date: Long = 0L,
+    var time: String = "",
+    var type: String = "",
 
-    // Required: user id, amount, date, time, and email
-    val userId: Long,
-    val amount: Double,
-    val date: Long,
-    val time: String,
-    val type: String,
+    var receiptImage: String? = null,
+    var categoryName: String? = null,
+    var categoryIcon: Int? = null,
+    var categoryIconString: String? = null,
+    var note: String? = null
 
-    // Nullable: receipt image, category id, and description
-    val receiptImage: String? = null,
-    val categoryName: String? = null,
-    val categoryIcon: Int?,
-    val categoryIconString: String? = null,
-    val note: String? = null
-)
+) {
+    // Required for Firebase deserialization
+    constructor() : this(
+        0, 0, 0.0, 0L, "", "",
+        null, null, null, null, null
+    )
+}

@@ -3,20 +3,27 @@ package com.example.chaching2.fragments.authentication
 
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.example.chaching2.R
 import com.example.chaching2.data.AppDatabase
+import com.example.chaching2.data.dao.UserDAO
 import com.example.chaching2.data.model.User
-import com.example.chaching2.fragments.onbaording.TutorialPage1Fragment
+import com.example.chaching2.databinding.FragmentSignUpBinding
+import com.example.chaching2.fragments.onboarding.TutorialPage1Fragment
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -24,111 +31,30 @@ import kotlinx.coroutines.withContext
 
 class SignUpFragment : Fragment() {
 
+    private var _binding: FragmentSignUpBinding? = null
+    private val binding get() = _binding!!
+
+    private lateinit var userDao: UserDAO
+    private lateinit var auth: FirebaseAuth
+    private lateinit var dbRef: DatabaseReference
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(R.layout.fragment_sign_up, container, false)
-
-        val signUpButton = view.findViewById<LinearLayout>(R.id.signUp_Button)
-
-        val etname = view.findViewById<EditText>(R.id.name)
-        val etsurname = view.findViewById<EditText>(R.id.surname)
-        val etEmail = view.findViewById<EditText>(R.id.email)
-        val etUsername = view.findViewById<EditText>(R.id.username)
-        val etPassword = view.findViewById<EditText>(R.id.password)
+    ): View {
+        _binding = FragmentSignUpBinding.inflate(inflater, container, false)
+        val view = binding.root
 
         val database = AppDatabase.getDatabase(requireContext())
-        val userDao = database.userDAO()
+        userDao = database.userDAO()
+        auth = FirebaseAuth.getInstance()
+        dbRef = FirebaseDatabase.getInstance().getReference("users")
 
-        signUpButton.setOnClickListener {
-            val name = etname.text.toString().trim()
-            val surname = etsurname.text.toString().trim()
-            val email = etEmail.text.toString().trim()
-            val username = etUsername.text.toString().trim()
-            val password = etPassword.text.toString().trim()
-
-            if (name.isEmpty() || surname.isEmpty() || username.isEmpty() || email.isEmpty() || password.isEmpty()) {
-                Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // Email must contain "@"
-            if (!email.contains("@")) {
-                Toast.makeText(requireContext(), "Email must contain '@'", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // Password rules: minimum 6 chars, one uppercase, one special symbol
-            val specialCharPattern = "[!*#\$*&@]".toRegex()
-            val hasUppercase = password.any { it.isUpperCase() }
-            val hasSpecialChar = specialCharPattern.containsMatchIn(password)
-
-            if (password.length < 6 || !hasUppercase || !hasSpecialChar) {
-                Toast.makeText(
-                    requireContext(),
-                    "Password must be at least 6 characters and include an uppercase letter and a symbol (!*#\$*&@)",
-                    Toast.LENGTH_LONG
-                ).show()
-                return@setOnClickListener
-            }
-
-            lifecycleScope.launch {
-                try {
-                    val existingEmailUser = withContext(Dispatchers.IO) {
-                        userDao.getUserByEmail(email)
-                    }
-                    val existingUsernameUser = withContext(Dispatchers.IO) {
-                        userDao.getUserByUsername(username)
-                    }
-
-                    if (existingEmailUser != null) {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(requireContext(), "Email already registered", Toast.LENGTH_SHORT).show()
-                        }
-                    } else if (existingUsernameUser != null) {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(requireContext(), "Username already taken", Toast.LENGTH_SHORT).show()
-                        }
-                    } else {
-                        val newUser = User(
-                            name = name,
-                            surname = surname,
-                            username = username,
-                            email = email,
-                            password = password
-                        )
-
-                        val userId = withContext(Dispatchers.IO) {
-                            userDao.insertUser(newUser)
-                        }
-
-                        withContext(Dispatchers.Main) {
-                            val session = SessionManager(requireContext())
-                            session.saveUsername(username)
-                            session.saveName(name)
-                            session.saveUserId(userId)
-
-                            val sharedPref = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                            sharedPref.edit().putLong("userId", userId).apply()
-
-                            parentFragmentManager.beginTransaction()
-                                .replace(R.id.fragment_container, TutorialPage1Fragment())
-                                .commit()
-                        }
-                    }
-
-                } catch (e: Exception) {
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(requireContext(), "An error occurred: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                        Log.e("SignUp", "Error during sign up", e)
-                    }
-                }
-            }
+        binding.signUpButton.setOnClickListener {
+            handleSignUp()
         }
 
-        val backButton = view.findViewById<ImageView>(R.id.backButtonSignIn)
-        backButton.setOnClickListener {
+        binding.backButtonSignIn.setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, SignInFragment())
                 .addToBackStack(null)
@@ -136,5 +62,119 @@ class SignUpFragment : Fragment() {
         }
 
         return view
+    }
+
+    private fun handleSignUp() {
+        val name = binding.name.text.toString().trim()
+        val surname = binding.surname.text.toString().trim()
+        val email = binding.email.text.toString().trim()
+        val username = binding.username.text.toString().trim()
+        val password = binding.password.text.toString().trim()
+
+        if (name.isEmpty() || surname.isEmpty() || username.isEmpty() || email.isEmpty() || password.isEmpty()) {
+            Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!email.contains("@")) {
+            Toast.makeText(requireContext(), "Email must contain '@'", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val passwordPattern = Regex("^(?=.*[A-Z])(?=.*[!*#\$*&@]).{6,}$")
+        if (!password.matches(passwordPattern)) {
+            Toast.makeText(
+                requireContext(),
+                "Password must be at least 6 characters, include an uppercase letter and a symbol (!*#\$*&@)",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        showLoading(true)
+
+        // Check if username already exists in Firebase Realtime DB
+        dbRef.orderByChild("username").equalTo(username)
+            .addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    if (snapshot.exists()) {
+                        showLoading(false)
+                        Toast.makeText(requireContext(), "Username already exists", Toast.LENGTH_SHORT).show()
+                    } else {
+                        createFirebaseUser(name, surname, email, username, password)
+                    }
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    showLoading(false)
+                    Toast.makeText(requireContext(), "Database error: ${error.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
+    }
+
+    private fun createFirebaseUser(name: String, surname: String, email: String, username: String, password: String) {
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val firebaseUser = auth.currentUser
+                    val firebaseUid = firebaseUser?.uid ?: ""
+
+                    val newUser = User(
+                        uid = firebaseUid,
+                        name = name,
+                        surname = surname,
+                        username = username,
+                        email = email
+                    )
+
+                    dbRef.child(firebaseUid).setValue(newUser)
+                        .addOnSuccessListener {
+                            lifecycleScope.launch {
+                                val userId = withContext(Dispatchers.IO) {
+                                    userDao.insertUser(newUser)
+                                }
+
+                                val session = SessionManager(requireContext())
+                                session.saveUsername(username)
+                                session.saveName(name)
+                                session.saveUserId(userId)
+
+                                val sharedPref = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                                sharedPref.edit().putLong("userId", userId).apply()
+
+                                showLoading(false)
+
+                                parentFragmentManager.beginTransaction()
+                                    .replace(R.id.fragment_container, TutorialPage1Fragment())
+                                    .commit()
+                            }
+                        }
+                        .addOnFailureListener { e ->
+                            showLoading(false)
+                            Toast.makeText(requireContext(), "Failed to save user: ${e.message}", Toast.LENGTH_LONG).show()
+                        }
+
+                } else {
+                    showLoading(false)
+                    val errorMsg = when (val exception = task.exception) {
+                        is FirebaseAuthUserCollisionException -> "Email already in use"
+                        is FirebaseAuthWeakPasswordException -> "Weak password"
+                        is FirebaseAuthInvalidCredentialsException -> "Invalid email"
+                        else -> exception?.localizedMessage ?: "Sign-up failed"
+                    }
+
+                    Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_LONG).show()
+                }
+            }
+    }
+
+    private fun showLoading(isLoading: Boolean) {
+        binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+        binding.signUpButton.isEnabled = !isLoading
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

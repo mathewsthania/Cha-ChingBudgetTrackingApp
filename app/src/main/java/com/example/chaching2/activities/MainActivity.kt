@@ -7,17 +7,14 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import android.view.View
-import androidx.lifecycle.lifecycleScope
 import com.example.chaching2.R
-import com.example.chaching2.data.AppDatabase
 import com.example.chaching2.fragments.overview.DashboardFragment
 import com.example.chaching2.fragments.authentication.SignInFragment
 import com.example.chaching2.fragments.authentication.WelcomePageFragment
 import com.example.chaching2.fragments.home.HomeFragment
 import com.example.chaching2.fragments.profile.ProfileFragment
 import com.example.chaching2.fragments.rewards.RewardsFragment
-import com.example.chaching2.utils.mapCategoryIconStringToResId
-import kotlinx.coroutines.launch
+
 
 class MainActivity : AppCompatActivity() {
 
@@ -25,38 +22,31 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        /*FirebaseApp.initializeApp(this)
+
+        val firebaseAppCheck = FirebaseAppCheck.getInstance()
+        firebaseAppCheck.installAppCheckProviderFactory(
+            DebugAppCheckProviderFactory.getInstance()
+        )*/
+
+
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
         val isFirstTime = prefs.getBoolean("is_first_time", true)
         val isLoggedIn = prefs.getBoolean("is_logged_in", false)
 
-        if (isFirstTime)
-        {
-            supportFragmentManager.beginTransaction().replace(R.id.fragment_container,
-                WelcomePageFragment())
+        if (isFirstTime) {
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, WelcomePageFragment())
                 .commit()
-        } else if (isLoggedIn){
-            /*showNavigation(true)*/
+        } else if (isLoggedIn) {
             setUpNavigation()
-            setSelectedTab("Home")
+            setSelectedTab(NavBarTabs.HOME)
             showNavigation(show = true)
         } else {
-            supportFragmentManager.beginTransaction().replace(R.id.fragment_container,
-                SignInFragment())
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, SignInFragment())
                 .commit()
             showNavigation(show = false)
-        }
-
-        lifecycleScope.launch {
-            val db = AppDatabase.getDatabase(applicationContext)
-            val dao = db.transactionDAO()
-
-            val transactions = dao.getAllTransactions() // You may need to expose this in DAO
-            transactions.forEach { tx ->
-                val mappedIcon = mapCategoryIconStringToResId(tx.categoryIconString)
-                if (mappedIcon != null) {
-                    dao.updateCategoryIcon(tx.transactionId, mappedIcon)
-                }
-            }
         }
     }
 
@@ -65,24 +55,30 @@ class MainActivity : AppCompatActivity() {
         nav.visibility = if (show) View.VISIBLE else View.GONE
     }
 
-    fun setUpNavigation(){
-        findViewById<LinearLayout>(R.id.customBottomNav).visibility = View.VISIBLE
-        // Get references to nav items
-        val navHome = findViewById<LinearLayout>(R.id.nav_home)
-        val navOverview = findViewById<LinearLayout>(R.id.nav_overview)
-        val navRewards = findViewById<LinearLayout>(R.id.nav_rewards)
-        val navProfile = findViewById<LinearLayout>(R.id.nav_profile)
+    fun setUpNavigation() {
+        val nav = findViewById<LinearLayout>(R.id.customBottomNav)
+        nav.visibility = View.VISIBLE
 
-        // Handle clicks
-        navHome.setOnClickListener { setSelectedTab("home") }
-        navOverview.setOnClickListener { setSelectedTab("overview") }
-        navRewards.setOnClickListener { setSelectedTab("rewards") }
-        navProfile.setOnClickListener { setSelectedTab("profile") }
+        findViewById<LinearLayout>(R.id.nav_home).setOnClickListener {
+            setSelectedTab(NavBarTabs.HOME)
+        }
 
-        setSelectedTab("home")
+        findViewById<LinearLayout>(R.id.nav_overview).setOnClickListener {
+            setSelectedTab(NavBarTabs.OVERVIEW)
+        }
+
+        findViewById<LinearLayout>(R.id.nav_rewards).setOnClickListener {
+            setSelectedTab(NavBarTabs.REWARDS)
+        }
+
+        findViewById<LinearLayout>(R.id.nav_profile).setOnClickListener {
+            setSelectedTab(NavBarTabs.PROFILE)
+        }
+
+        setSelectedTab(NavBarTabs.HOME)
     }
 
-    fun setSelectedTab(tab: String) {
+    fun setSelectedTab(tab: NavBarTabs) {
         resetNavItem(
             R.id.icon_home,
             R.drawable.navigation_bar_home_icon_black,
@@ -108,57 +104,69 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_profile
         )
 
-        // Apply selected style
         when (tab) {
-            "home" -> {
+            NavBarTabs.HOME -> {
                 setSelectedNavItem(
-                    R.id.icon_home, R.drawable.navigation_bar_home_icon_purple,
-                    R.id.text_home, R.id.nav_home, R.drawable.nav_bubble_purple,
+                    R.id.icon_home,
+                    R.drawable.navigation_bar_home_icon_purple,
+                    R.id.text_home,
+                    R.id.nav_home,
+                    R.drawable.nav_bubble_purple,
                     R.color.purple_text
                 )
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, HomeFragment())
                     .commit()
-                    showNavigation(true)
+                showNavigation(true)
             }
 
-            "overview" -> {
+            NavBarTabs.OVERVIEW -> {
                 setSelectedNavItem(
-                    R.id.icon_overview, R.drawable.navigation_bar_overview_icon_pink,
-                    R.id.text_overview, R.id.nav_overview, R.drawable.nav_bubble_pink,
+                    R.id.icon_overview,
+                    R.drawable.navigation_bar_overview_icon_pink,
+                    R.id.text_overview,
+                    R.id.nav_overview,
+                    R.drawable.nav_bubble_pink,
                     R.color.pink_text
                 )
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, DashboardFragment())
                     .commit()
-                    showNavigation(true)
+                showNavigation(true)
             }
 
-            "rewards" -> {
+            NavBarTabs.REWARDS -> {
                 setSelectedNavItem(
-                    R.id.icon_rewards, R.drawable.navigation_bar_rewards_icon_yellow,
-                    R.id.text_rewards, R.id.nav_rewards, R.drawable.nav_bubble_orange,
+                    R.id.icon_rewards,
+                    R.drawable.navigation_bar_rewards_icon_yellow,
+                    R.id.text_rewards,
+                    R.id.nav_rewards,
+                    R.drawable.nav_bubble_orange,
                     R.color.orange_text
                 )
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, RewardsFragment())
                     .commit()
-                    showNavigation(true)
+                showNavigation(true)
             }
 
-            "profile" -> {
+            NavBarTabs.PROFILE -> {
                 setSelectedNavItem(
-                    R.id.icon_profile, R.drawable.navigation_bar_profile_icon_green,
-                    R.id.text_profile, R.id.nav_profile, R.drawable.nav_bubble_green,
+                    R.id.icon_profile,
+                    R.drawable.navigation_bar_profile_icon_green,
+                    R.id.text_profile,
+                    R.id.nav_profile,
+                    R.drawable.nav_bubble_green,
                     R.color.green_text
                 )
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, ProfileFragment())
                     .commit()
-                    showNavigation(true)
+                showNavigation(true)
             }
         }
     }
+
     private fun resetNavItem(iconId: Int, iconRes: Int, textId: Int, containerId: Int) {
         findViewById<ImageView>(iconId).setImageResource(iconRes)
         findViewById<TextView>(textId).visibility = View.GONE

@@ -1,4 +1,5 @@
-package com.example.chaching2.fragments.onbaording
+package com.example.chaching2.fragments.onboarding
+
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -9,26 +10,24 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.example.chaching2.R
 import com.example.chaching2.activities.MainActivity
-import com.example.chaching2.onboarding.TutorialPage2Fragment
+import com.example.chaching2.activities.NavBarTabs
 
-class TutorialPage1Fragment : Fragment() {
-
+class TutorialPage2Fragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val view = inflater.inflate(R.layout.fragment_tutorial_page1, container, false)
+        val view = inflater.inflate(R.layout.fragment_tutorial_page2, container, false)
 
-        val btnNext1 = view.findViewById<LinearLayout>(R.id.nextButton1)
+        val btnNext1 = view.findViewById<LinearLayout>(R.id.nextButton2)
 
         btnNext1.setOnClickListener {
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, TutorialPage2Fragment())
+                .replace(R.id.fragment_container, TutorialPage3Fragment())
                 .addToBackStack(null)
                 .commit()
         }
-
-        val skipButton = view.findViewById<TextView>(R.id.skipButton1)
+        val skipButton = view.findViewById<TextView>(R.id.skipButton2)
 
         skipButton.setOnClickListener {
             goToHome()
@@ -40,6 +39,6 @@ class TutorialPage1Fragment : Fragment() {
     private fun goToHome() {
         val activity = requireActivity() as MainActivity
         activity.setUpNavigation()
-        activity.setSelectedTab("home")
+        activity.setSelectedTab(NavBarTabs.HOME)
     }
 }
