@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.chaching2.R
 import com.example.chaching2.activities.MainActivity
+import com.example.chaching2.activities.NavBarTabs
 import com.example.chaching2.data.viewmodel.TransactionViewModel
 import com.example.chaching2.fragments.transactions.TransactionAdapter
 import java.text.SimpleDateFormat
@@ -55,7 +56,7 @@ class SearchFragment : Fragment() {
         backButton.setOnClickListener {
             (requireActivity() as? MainActivity)?.apply {
                 setUpNavigation()
-                setSelectedTab("home")
+                setSelectedTab(NavBarTabs.HOME)
             }
         }
         recyclerView.layoutManager = LinearLayoutManager(requireContext())

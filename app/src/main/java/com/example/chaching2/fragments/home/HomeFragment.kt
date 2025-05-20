@@ -5,15 +5,19 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.chaching.fragments.home.RecentCategoryAdapter
 import com.example.chaching2.Category
 import com.example.chaching2.R
 import com.example.chaching2.activities.MainActivity
+import com.example.chaching2.data.AppDatabase
 import com.example.chaching2.databinding.FragmentHomeBinding
 import com.example.chaching2.fragments.authentication.SessionManager
 import com.example.chaching2.fragments.transactions.AddTransactionFragment
+import com.example.chaching2.utils.mapCategoryIconStringToResId
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
@@ -33,37 +37,22 @@ class HomeFragment : Fragment() {
         val sessionManager = SessionManager(requireContext())
         val name = sessionManager.getName()
 
-        if (name != null) {
-            binding.name.text = "Hi, $name \uD83D\uDC4B"
-        } else {
-            binding.name.text = "Hi, there 👋"
-        }
-
+        binding.name.text = "Hi, ${name ?: "there"} 👋"
 
         // Setup the Search Button
         binding.searchbarButton.setOnClickListener {
-            val fragment = SearchFragment()
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
+                .replace(R.id.fragment_container, SearchFragment())
                 .commit()
             (activity as? MainActivity)?.showNavigation(false)
         }
 
         // Setup the Transaction Button
         binding.addTransactionsButton.setOnClickListener {
-            val fragment = AddTransactionFragment()
             parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
+                .replace(R.id.fragment_container, AddTransactionFragment())
                 .commit()
         }
-
-        /*// Setup the Search Category Button
-        binding.ViewCategoriesButton.setOnClickListener {
-            val fragment = SearchCategoriesFragment()
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .commit()
-        }*/
 
         // Dummy Category List (for testing)
         val categoriesList = listOf(
@@ -72,19 +61,41 @@ class HomeFragment : Fragment() {
             Category("My Custom DefaultCategory", R.drawable.category_choose_icon1_2)
         )
 
-        // Step 1: Setup RecyclerView
+        // Setup RecyclerView for recent categories
         recentCategoryRecyclerView = binding.recentCategoryRecyclerView
-        recentCategoryRecyclerView.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-
-        // Step 2: Setup Adapter
+        recentCategoryRecyclerView.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         recentCategoryAdapter = RecentCategoryAdapter(requireContext(), categoriesList)
         recentCategoryRecyclerView.adapter = recentCategoryAdapter
 
+        // Setup Expenses RecyclerView
+        binding.AddedExpensesList.layoutManager = LinearLayoutManager(requireContext())
 
-        val recyclerView = view.findViewById<RecyclerView>(R.id.AddedExpensesList)
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-
+        updateCategoryIcons()
 
         return view
+    }
+
+    private fun updateCategoryIcons() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val db = AppDatabase.getDatabase(requireContext().applicationContext)
+            val dao = db.transactionDAO()
+
+            val transactions = dao.getAllTransactions()
+            transactions.forEach { tx ->
+                val mappedIcon = mapCategoryIconStringToResId(tx.categoryIconString)
+                if (mappedIcon != null) {
+                    dao.updateCategoryIcon(tx.transactionId, mappedIcon)
+                }
+            }
+
+            // Optionally: update the UI with the updated transactions
+            // e.g., setupAdapter(transactions)
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

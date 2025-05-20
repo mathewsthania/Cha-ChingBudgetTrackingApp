@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,7 +25,6 @@ import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import com.example.chaching2.R
 import java.io.File
-import java.io.IOException
 import androidx.fragment.app.activityViewModels
 import com.example.chaching2.utils.DarkModeUtil
 
@@ -33,6 +33,7 @@ import com.example.chaching2.data.AppDatabase
 import com.example.chaching2.data.dao.UserDAO
 import com.example.chaching2.data.model.User
 import com.example.chaching2.fragments.authentication.SessionManager
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,43 +50,43 @@ class ProfileFragment : Fragment() {
     private var currentPhotoPath: String? = null
     private val viewModel: ProfileViewModel by activityViewModels()
 
+    private val firestore = FirebaseFirestore.getInstance() // 🔥 Firebase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        cameraLauncher = registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) { result ->
+        cameraLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val profileImage = view?.findViewById<ImageView>(R.id.profileImage)
                 profileImage?.setImageBitmap(BitmapFactory.decodeFile(currentPhotoPath))
 
-                // Save to DB
-                currentPhotoPath?.let {
-                    currentUser?.let {
-                        val updatedUser = it.copy(profilePicture = currentPhotoPath!!)
+                currentPhotoPath?.let { path ->
+                    currentUser?.let { user ->
+                        val updatedUser = user.copy(profilePicture = path)
                         lifecycleScope.launch {
                             userDao.updateUser(updatedUser)
                             currentUser = updatedUser
+                            updateUserInFirebase(updatedUser) // 🔥 Firebase
                         }
                     }
                 }
             }
         }
 
-        galleryLauncher = registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) { result ->
+        galleryLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val selectedImageUri = result.data?.data
-                val profileImage = view?.findViewById<ImageView>(R.id.profileImage)
-                profileImage?.setImageURI(selectedImageUri)
+                selectedImageUri?.let { uri ->
+                    val profileImage = view?.findViewById<ImageView>(R.id.profileImage)
+                    profileImage?.setImageURI(uri)
 
-                selectedImageUri?.let {
-                    currentUser?.let {
-                        val updatedUser = it.copy(profilePicture = it.toString())
+                    val imageUriString = uri.toString()
+                    currentUser?.let { user ->
+                        val updatedUser = user.copy(profilePicture = imageUriString)
                         lifecycleScope.launch {
                             userDao.updateUser(updatedUser)
                             currentUser = updatedUser
+                            updateUserInFirebase(updatedUser) // 🔥 Firebase
                         }
                     }
                 }
@@ -93,10 +94,7 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val view = inflater.inflate(R.layout.fragment_profile, container, false)
 
         userDao = AppDatabase.getDatabase(requireContext()).userDAO()
@@ -107,14 +105,11 @@ class ProfileFragment : Fragment() {
         val surnameTextView = view.findViewById<TextView>(R.id.surname)
         val usernameTextView = view.findViewById<TextView>(R.id.usersname)
 
-        val sessionManager = SessionManager(requireContext())
-        val username = sessionManager.getUsername()
-
-        val profileName = view.findViewById<TextView>(R.id.profileName)
+        val username = session.getUsername()
 
         lifecycleScope.launch {
-            session.getUsername()?.let { username ->
-                val user = userDao.getUserByUsername(username)
+            username?.let {
+                val user = userDao.getUserByUsername(it)
                 if (user != null) {
                     currentUser = user
                     nameTextView.text = user.name
@@ -124,8 +119,6 @@ class ProfileFragment : Fragment() {
                     view.findViewById<TextView>(R.id.birth).text = user.dateOfBirth ?: "Not set"
                     view.findViewById<TextView>(R.id.currency).text = user.currency ?: "ZAR"
                     view.findViewById<TextView>(R.id.profileName).text = "${user.name} ${user.surname}"
-
-                    // Load profile picture
                     loadProfilePicture(user.profilePicture, profileImage)
                 } else {
                     Toast.makeText(requireContext(), "User not found", Toast.LENGTH_SHORT).show()
@@ -148,6 +141,7 @@ class ProfileFragment : Fragment() {
                     lifecycleScope.launch {
                         userDao.updateUser(updatedUser)
                         currentUser = updatedUser
+                        updateUserInFirebase(updatedUser)
                     }
                 }
             }
@@ -162,6 +156,7 @@ class ProfileFragment : Fragment() {
                     lifecycleScope.launch {
                         userDao.updateUser(updatedUser)
                         currentUser = updatedUser
+                        updateUserInFirebase(updatedUser)
                     }
                 }
             }
@@ -182,24 +177,13 @@ class ProfileFragment : Fragment() {
             }
         }
 
-        val db = AppDatabase.getDatabase(requireContext())
-        val userDao = db.userDAO()
-
         val imageView = view.findViewById<ImageView>(R.id.profileImage)
-
         lifecycleScope.launch {
             val user = username?.let { userDao.getUserByUsername(it) }
             val imageResId = user?.profilePicture?.toIntOrNull()
-
-            if (imageResId != null) {
-                imageView.setImageResource(imageResId)
-            } else {
-                imageView.setImageResource(R.drawable.select_default_profile_icons) // fallback
-            }
+            imageView.setImageResource(imageResId ?: R.drawable.select_default_profile_icons)
         }
 
-
-        // Currency Picker
         val currencies = arrayOf("ZAR (Rands)", "USD ($)", "EUR (€)", "GBP (£)", "JPY (¥)", "INR (₹)")
         view.findViewById<TextView>(R.id.currency)?.setOnClickListener {
             AlertDialog.Builder(requireContext())
@@ -215,12 +199,12 @@ class ProfileFragment : Fragment() {
                         lifecycleScope.launch {
                             userDao.updateUser(updatedUser)
                             currentUser = updatedUser
+                            updateUserInFirebase(updatedUser)
                         }
                     }
                 }.show()
         }
 
-        // Dark Mode Toggle
         val darkModeSwitch = view.findViewById<Switch>(R.id.switch_dark_mode)
         darkModeSwitch.isChecked = DarkModeUtil.isDarkModeEnabled(requireContext())
         darkModeSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -228,7 +212,6 @@ class ProfileFragment : Fragment() {
             requireActivity().recreate()
         }
 
-        // Logout and Change Password
         view.findViewById<TextView>(R.id.logout).setOnClickListener {
             LogoutDialogFragment().show(parentFragmentManager, "logout_dialog")
         }
@@ -250,7 +233,7 @@ class ProfileFragment : Fragment() {
             if (resId != null) {
                 profileImage.setImageResource(resId)
             } else {
-                profileImage.setImageResource(R.drawable.select_default_profile_icons) // fallback
+                profileImage.setImageURI(Uri.parse(profilePicture))
             }
         } else {
             profileImage.setImageResource(R.drawable.select_default_profile_icons)
@@ -273,5 +256,16 @@ class ProfileFragment : Fragment() {
             putExtra(Intent.EXTRA_TEXT, "Check out this app: $playStoreUrl")
         }
         startActivity(Intent.createChooser(intent, "Share via"))
+    }
+
+    private fun updateUserInFirebase(user: User) {
+        firestore.collection("users").document(user.username)
+            .set(user)
+            .addOnSuccessListener {
+                Log.d("ProfileFragment", "User updated in Firebase")
+            }
+            .addOnFailureListener { e ->
+                Log.e("ProfileFragment", "Error updating user in Firebase", e)
+            }
     }
 }
