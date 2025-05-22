@@ -37,31 +37,4 @@
                 android:contentDescription="Budget category list" />
         </LinearLayout>
     </ScrollView>
-
-    <!-- Floating Add Budget Button -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/addBudgetButton"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginBottom="80dp"
-        android:contentDescription="Budget"
-        android:layout_marginEnd="24dp"
-        android:background="@drawable/home_add_expense_button_background"
-        android:clickable="true"
-        android:focusable="true"
-        android:elevation="8dp">
-
-        <LinearLayout
-            android:id="@+id/linearLayout4"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:background="@drawable/plus_icon_white"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
 </FrameLayout>

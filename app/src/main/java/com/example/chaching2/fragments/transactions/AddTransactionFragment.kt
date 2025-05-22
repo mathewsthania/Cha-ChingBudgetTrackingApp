@@ -225,6 +225,7 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
             )
 
             if (fileUri != null) {
+
                 // Save image locally and get file path
                 val localFilePath = saveImageLocally(fileUri!!)
                 if (localFilePath != null) {
@@ -234,9 +235,33 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                     Toast.makeText(requireContext(), "Failed to save image locally", Toast.LENGTH_SHORT).show()
                     addButton.isEnabled = true
                 }
+                
+                // My Code to Resolve the issue of the transactions failing to add because of the attached image (DONT REMOVE)
+                try {
+                    requireContext().contentResolver.openInputStream(fileUri!!)?.close()
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Selected file is invalid or missing.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                val storageRef = FirebaseStorage.getInstance().reference
+                    .child("receipts/${UUID.randomUUID()}")
+
+                storageRef.putFile(fileUri!!)
+                    .addOnSuccessListener {
+                        storageRef.downloadUrl.addOnSuccessListener { uri ->
+                            val transaction = baseTransaction.copy(receiptImage = uri.toString())
+                            saveToFirebaseDatabase(transaction)
+                            insertToLocalDB(transaction)
+                        }
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(requireContext(), "Failed to upload file.", Toast.LENGTH_SHORT).show()
+                    }
             } else {
                 saveToFirebaseDatabase(uid, baseTransaction)
             }
+
         }
     }
 
@@ -334,24 +359,7 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         activity.setUpNavigation()
         activity.setSelectedTab(NavBarTabs.HOME)
     }
-
-    /*companion object {
-        @Volatile private var INSTANCE: AppDatabase? = null
-
-        fun getDatabase(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "chaching_database"
-                ).build()
-                INSTANCE = instance
-                instance
-            }
-        }
-    }*/
-
-
+    
     private fun getRealPathFromUri(context: Context, uri: Uri): String? {
         val inputStream = context.contentResolver.openInputStream(uri) ?: return null
         val fileName = getFileNameFromUri(context, uri)

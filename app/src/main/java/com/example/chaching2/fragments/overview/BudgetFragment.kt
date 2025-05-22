@@ -56,7 +56,7 @@ class BudgetFragment : Fragment(R.layout.fragment_budget) {
     }
 
     private fun getCurrentMonth(): String {
-        val formatter = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+        val formatter = SimpleDateFormat("MM-yyyy", Locale.getDefault())
         return formatter.format(Date())
     }
 }
