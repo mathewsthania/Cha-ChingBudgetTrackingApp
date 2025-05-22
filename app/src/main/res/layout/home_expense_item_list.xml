@@ -30,7 +30,7 @@
                 android:id="@+id/expenseCategoryIcon"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
-                android:background="@drawable/category_housing"/>
+                android:src="@drawable/category_housing"/>
 
             <Space
                 android:layout_width="10dp"

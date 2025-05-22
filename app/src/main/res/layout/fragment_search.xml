@@ -191,19 +191,35 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:layout_marginHorizontal="20dp">
+                    android:layout_marginHorizontal="20dp"
+                    android:hint="Select Category">
 
-                    <AutoCompleteTextView
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
                         android:id="@+id/category_dropdown"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
-                        android:hint="Select category"
-                        android:textColor="@color/black"
+                        android:inputType="none"
                         android:fontFamily="@font/fredoka_medium"
-                        android:spinnerMode="dropdown"
                         android:textSize="16sp"
-                        android:background="@drawable/blue_budget_bubble" />
+                        android:focusable="true"
+                        android:focusableInTouchMode="true"
+                        android:clickable="true"
+                        android:textColor="@color/white"
+                        android:background="@drawable/blue_rounded_button"/>
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/viewTotalsButton"
+                    android:layout_gravity="center"
+                    android:layout_width="340dp"
+                    android:layout_height="wrap_content"
+                    android:text="View Category Totals"
+                    android:fontFamily="@font/fredoka_medium"
+                    android:layout_marginTop="12dp"
+                    android:textColor="#413B3B"
+                    android:textSize="16dp"
+                    android:background="@drawable/blue_rounded_button"
+                    app:cornerRadius="14dp" />
 
                 <!-- 👇 Added searchTriggerLayout block -->
                 <LinearLayout
@@ -231,6 +247,13 @@
                     android:text="No results found :("
                     android:textColor="#413B3B"
                     android:textSize="20sp" />
+
+                <ImageView
+                    android:id="@+id/loadingAnimation"
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
+                    android:layout_gravity="center"
+                    android:visibility="gone" />
 
                 <!-- RecyclerView to Display Searched Expenses -->
                 <androidx.recyclerview.widget.RecyclerView

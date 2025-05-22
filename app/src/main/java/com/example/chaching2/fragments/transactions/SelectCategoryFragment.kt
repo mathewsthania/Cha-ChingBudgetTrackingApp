@@ -1,5 +1,6 @@
 package com.example.chaching2.fragments.transactions
 
+import android.R.attr.spacing
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -14,6 +15,12 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.chaching2.Category
+import com.example.chaching2.activities.MainActivity
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -90,23 +97,31 @@ class SelectCategoryFragment : Fragment() {
             }
         }
 
-        val recyclerView = view.findViewById<RecyclerView>(R.id.categoryRecyclerView)
+        val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerViewUserCategories)
         val spanCount = 2 // number of columns
-        val spacing = 32  // spacing in pixels
-        val includeEdge = true
+        val spacingDp = 14
+        val edgeDp = 48
+        val spacingPx = (spacingDp * resources.displayMetrics.density).toInt()
+        val edgePx = (edgeDp * resources.displayMetrics.density).toInt()
+        val bottomPaddingDp = 20
+        val bottomPaddingPx = (bottomPaddingDp * resources.displayMetrics.density).toInt()
+
+        recyclerView.addItemDecoration(GridSpacingItemDecoration(2, spacingPx, edgePx))
+        recyclerView.setPadding(0, 0, 0, bottomPaddingPx)
+        recyclerView.clipToPadding = false
 
         adapter = CategoryAdapter(categoryList) { selectedCategoryName ->
-            passTextToPreviousFragment(selectedCategoryName)
+            passTextToPreviousFragment(selectedCategoryName.categoryName)
         }
 
-        val layoutManager = GridLayoutManager(requireContext(), spanCount)
-        recyclerView.layoutManager = layoutManager
-        recyclerView.addItemDecoration(GridSpacingItem(spanCount, spacing, includeEdge))
-        recyclerView.layoutManager = GridLayoutManager(requireContext(),2)
+        recyclerView.layoutManager = GridLayoutManager(requireContext(), spanCount)
         recyclerView.adapter = adapter
 
         // Listen for new category
-        parentFragmentManager.setFragmentResultListener("new_category_result", viewLifecycleOwner) { _, bundle ->
+        parentFragmentManager.setFragmentResultListener(
+            "new_category_result",
+            viewLifecycleOwner
+        ) { _, bundle ->
             val name = bundle.getString("category_name")
             val icon = bundle.getInt("category_icon")
 
@@ -129,22 +144,48 @@ class SelectCategoryFragment : Fragment() {
 
         }
 
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId != null) {
+            val databaseRef =
+                FirebaseDatabase.getInstance().getReference("user_categories").child(userId)
+
+            databaseRef.addValueEventListener(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    categoryList.clear()
+                    for (child in snapshot.children) {
+                        val category = child.getValue(Category::class.java)
+                        if (category != null) {
+                            categoryList.add(category)
+                        }
+                    }
+                    adapter.notifyDataSetChanged()
+                }
+
+                override fun onCancelled(error: DatabaseError) {
+                    // Handle errors if you want, e.g. Toast
+                }
+            })
+        }
     }
 
     fun passTextToPreviousFragment(text: String) {
-
         val result = Bundle().apply {
             putString("category", text)
         }
         parentFragmentManager.setFragmentResult("category_chosen", result)
 
-        val addTransactionFragment = AddTransactionFragment()
+        // Just pop the back stack to go back to existing AddTransactionFragment instance
+        parentFragmentManager.popBackStack()
+    }
 
-        // Replace current fragment with AddTransactionFragment
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, addTransactionFragment)
-            .addToBackStack(null)
-            .commit()
+    override fun onResume() {
+        super.onResume()
+        (activity as? MainActivity)?.showNavigation(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        (activity as? MainActivity)?.showNavigation(true)
     }
 
     companion object {

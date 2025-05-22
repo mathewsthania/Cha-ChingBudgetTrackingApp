@@ -29,7 +29,7 @@
 
     <LinearLayout
         android:id="@+id/expenseLine"
-        android:layout_width="300dp"
+        android:layout_width="320dp"
         android:layout_height="2dp"
         android:background="#0057A5"
         android:orientation="vertical"/>
@@ -91,40 +91,47 @@
         android:layout_height="15dp"/>
 
     <LinearLayout
+        android:id="@+id/attatchedRecieptBox"
         android:layout_width="250dp"
-        android:layout_height="35dp"
-        android:orientation="vertical"
+        android:layout_height="60dp"
         android:layout_gravity="center"
-        android:background="@drawable/attached_receipt_button">
+        android:background="@drawable/attached_receipt_button"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true">
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="5dp"/>
+            android:layout_height="5dp" />
 
         <LinearLayout
+            android:id="@+id/attachedReceiptButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center">
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
 
             <LinearLayout
                 android:id="@+id/attachedReceiptIcon"
                 android:layout_width="10dp"
-                android:layout_height="20dp"
+                android:layout_height="22dp"
                 android:layout_gravity="center"
                 android:background="@drawable/paperclip_icon_blue"
                 android:orientation="vertical" />
 
             <Space
                 android:layout_width="10dp"
-                android:layout_height="match_parent"/>
+                android:layout_height="match_parent" />
 
             <TextView
                 android:id="@+id/attachedReceiptLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center|end"
-                android:text="Attached Receipt"
                 android:fontFamily="@font/fredoka_medium"
+                android:text="Attached Receipt"
                 android:textColor="#0057A5"
                 android:textSize="18sp" />
         </LinearLayout>

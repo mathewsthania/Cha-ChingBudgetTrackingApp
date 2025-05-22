@@ -1,6 +1,8 @@
 package com.example.chaching2.fragments.home
 
+import android.app.AlertDialog
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +14,7 @@ import com.example.chaching2.R
 import com.example.chaching2.data.model.Transaction
 import java.text.SimpleDateFormat
 import java.util.*
+import android.widget.Toast
 
 class SearchedExpensesAdapter(
     private val context: Context,
@@ -22,6 +25,10 @@ class SearchedExpensesAdapter(
         val amountText: TextView = itemView.findViewById(R.id.expenseAmount)
         val categoryText: TextView = itemView.findViewById(R.id.expenseCategoryName)
         val dateText: TextView = itemView.findViewById(R.id.expenseDate)
+
+        val attachedReceiptButton: LinearLayout = itemView.findViewById(R.id.attachedReceiptButton)
+        val attatchedRecieptBox: LinearLayout = itemView.findViewById(R.id.attatchedRecieptBox)
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -33,6 +40,16 @@ class SearchedExpensesAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val transaction = transactions[position]
+
+        holder.attatchedRecieptBox.isClickable = true
+        holder.attatchedRecieptBox.isFocusable = false
+        holder.attatchedRecieptBox.setOnClickListener {
+            AlertDialog.Builder(context)
+                .setTitle("Test Dialog")
+                .setMessage("Button clicked successfully!")
+                .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
+                .show()
+        }
 
         // Format the amount
         holder.amountText.text = "R${transaction.amount}"
@@ -64,6 +81,21 @@ class SearchedExpensesAdapter(
 
         itemView.findViewById<LinearLayout>(R.id.expenseCategoryIcon)
             .setBackgroundResource(iconRes)
+    }
+
+    private fun showImageDialog(context: Context, imageUrl: String) {
+        val dialog = android.app.Dialog(context)
+        dialog.setContentView(R.layout.dialog_image_viewer)
+
+        val imageView = dialog.findViewById<android.widget.ImageView>(R.id.dialogImageView)
+
+        // Use your preferred image loading lib, e.g. Glide or Picasso
+        // Here, Glide example:
+        com.bumptech.glide.Glide.with(context)
+            .load(imageUrl)
+            .into(imageView)
+
+        dialog.show()
     }
 
     // Category-to-style mappings (can be moved elsewhere)

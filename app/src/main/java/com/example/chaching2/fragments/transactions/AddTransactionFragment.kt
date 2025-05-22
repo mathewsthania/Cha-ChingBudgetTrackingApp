@@ -24,11 +24,16 @@ import com.example.chaching2.activities.NavBarTabs
 import com.example.chaching2.data.AppDatabase
 import com.example.chaching2.data.model.Transaction
 import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
+import com.bumptech.glide.Glide
+import android.os.Handler
+import android.os.Looper
+import androidx.core.os.bundleOf
 
 class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileListener {
 
@@ -39,6 +44,8 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
     private lateinit var db: AppDatabase
     private var categoryIconResId: Int? = null
     private var fileUri: Uri? = null
+    private var selectedCategoryName: String? = null
+    private var selectedDate: String? = null
 
     private val pickFileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -103,8 +110,14 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         val addButton = view.findViewById<Button>(R.id.add_button)
 
         textViewFileName = view.findViewById(R.id.attach_image_receipt)
-        dateChosen.text = formatTimestampToDate(System.currentTimeMillis())
-        time.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Calendar.getInstance().time)
+
+        if (selectedDate == null){
+            selectedDate = formatTimestampToDate(System.currentTimeMillis())
+        }
+        dateChosen.text = selectedDate
+
+        time.text =
+            SimpleDateFormat("HH:mm", Locale.getDefault()).format(Calendar.getInstance().time)
 
         backButton.setOnClickListener {
             (requireActivity() as? MainActivity)?.apply {
@@ -114,8 +127,9 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         }
 
         chooseDate.setOnClickListener {
-            AddTransactionCalendarDialogFragment.newInstance("param1", "param2") {
-                dateChosen.text = it
+            AddTransactionCalendarDialogFragment.newInstance(selectedDate) { selected ->
+                dateChosen.text = selected
+                selectedDate = selected
             }.show(parentFragmentManager, "CalendarDialog")
         }
 
@@ -143,58 +157,85 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                 .commit()
         }
 
-        parentFragmentManager.setFragmentResultListener("category_chosen", viewLifecycleOwner) { _, bundle ->
+        parentFragmentManager.setFragmentResultListener(
+            "category_chosen",
+            viewLifecycleOwner
+        ) { _, bundle ->
             val category = bundle.getString("category")
             val iconResId = bundle.getInt("iconResId", -1)
-            categoryChosen.text = category
+
+            selectedCategoryName = category
             categoryIconResId = if (iconResId != -1) iconResId else null
+
+            categoryChosen.text = category ?: "Select Category"
         }
 
         addButton.setOnClickListener {
-            val sharedPref = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-            val userId = sharedPref.getLong("userId", -1)
+            addButton.isEnabled = false
 
-            if (userId == -1L) {
-                Toast.makeText(requireContext(), "No user logged in!", Toast.LENGTH_SHORT).show()
+            val uid = FirebaseAuth.getInstance().currentUser?.uid
+            if (uid == null) {
+                Toast.makeText(requireContext(), "User not logged in!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val rawDate = dateChosen.text.toString()
-            val dateInMillis = try {
-                SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).parse(rawDate)?.time
+            val rawDate = selectedDate ?: dateChosen.text.toString()
+            val amountText = amount.text.toString()
+
+            // excpetion handling for date
+            if (rawDate.isBlank()) {
+                Toast.makeText(requireContext(), "Please select a date.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // exception handling for amount
+            val parsedAmount = amountText.toDoubleOrNull()
+            if (parsedAmount == null || parsedAmount <= 0) {
+                Toast.makeText(requireContext(), "Please enter a valid amount.", Toast.LENGTH_SHORT)
+                    .show()
+                return@setOnClickListener
+            }
+
+            // exception handling for category
+            if (selectedCategoryName.isNullOrBlank()) {
+                Toast.makeText(requireContext(), "Please select a category.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // If exception handling is passed
+            val format = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            val dateInMillis: Long = try {
+                format.parse(rawDate)?.time ?: System.currentTimeMillis()
             } catch (e: Exception) {
+                e.printStackTrace()
                 System.currentTimeMillis()
-            } ?: System.currentTimeMillis()
+            }
 
             val baseTransaction = Transaction(
-                userId = userId,
-                amount = amount.text.toString().toDoubleOrNull() ?: 0.0,
+                userId = 0,
+                uid = uid,
+                amount = parsedAmount,
                 date = dateInMillis,
                 time = time.text.toString(),
                 type = transactionType,
                 receiptImage = "",
-                categoryName = categoryChosen.text.toString(),
+                categoryName = selectedCategoryName!!,
                 categoryIcon = categoryIconResId,
                 note = transNote.text.toString()
             )
 
             if (fileUri != null) {
-                val storageRef = FirebaseStorage.getInstance().reference
-                    .child("receipts/${UUID.randomUUID()}")
-                storageRef.putFile(fileUri!!)
-                    .addOnSuccessListener {
-                        storageRef.downloadUrl.addOnSuccessListener { uri ->
-                            val transaction = baseTransaction.copy(receiptImage = uri.toString())
-                            saveToFirebaseDatabase(transaction)
-                            insertToLocalDB(transaction)
-                        }
-                    }
-                    .addOnFailureListener {
-                        Toast.makeText(requireContext(), "Upload failed: ${it.message}", Toast.LENGTH_SHORT).show()
-                    }
+                // Save image locally and get file path
+                val localFilePath = saveImageLocally(fileUri!!)
+                if (localFilePath != null) {
+                    val transaction = baseTransaction.copy(receiptImage = localFilePath)
+                    saveToFirebaseDatabase(uid, transaction)
+                } else {
+                    Toast.makeText(requireContext(), "Failed to save image locally", Toast.LENGTH_SHORT).show()
+                    addButton.isEnabled = true
+                }
             } else {
-                saveToFirebaseDatabase(baseTransaction)
-                insertToLocalDB(baseTransaction)
+                saveToFirebaseDatabase(uid, baseTransaction)
             }
         }
     }
@@ -207,9 +248,34 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         }
     }
 
-    private fun saveToFirebaseDatabase(transaction: Transaction) {
-        val ref = FirebaseDatabase.getInstance().getReference("transactions").push()
+    private fun saveToFirebaseDatabase(uid: String, transaction: Transaction) {
+        val ref = FirebaseDatabase.getInstance().getReference("transactions").child(uid).push()
         ref.setValue(transaction)
+            .addOnSuccessListener {
+                Toast.makeText(requireContext(), "Transaction Saved!", Toast.LENGTH_SHORT).show()
+                parentFragmentManager.setFragmentResult("transaction_added", bundleOf("showConfetti" to true))
+                goToHome()
+            }
+            .addOnFailureListener { error ->
+                Toast.makeText(requireContext(), "Failed to save transaction: ${error.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun saveImageLocally(uri: Uri): String? {
+        return try {
+            val inputStream = requireContext().contentResolver.openInputStream(uri) ?: return null
+            val fileName = getFileNameFromUri(requireContext(), uri)
+            val file = File(requireContext().filesDir, fileName)
+            inputStream.use { input ->
+                file.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            file.absolutePath
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
     }
 
     override fun onPickFromGallery() {
@@ -259,6 +325,12 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
 
     private fun goToHome() {
         val activity = requireActivity() as MainActivity
+
+        val bundle = Bundle().apply {
+            putBoolean("showConfetti", true)
+        }
+        activity.supportFragmentManager.setFragmentResult("transaction_added", bundle)
+
         activity.setUpNavigation()
         activity.setSelectedTab(NavBarTabs.HOME)
     }
@@ -280,9 +352,16 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
     }*/
 
 
-    private fun convertDateToTimestamp(dateString: String): Long {
-        val format = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
-        return format.parse(dateString)?.time ?: System.currentTimeMillis()
+    private fun getRealPathFromUri(context: Context, uri: Uri): String? {
+        val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+        val fileName = getFileNameFromUri(context, uri)
+        val file = File(context.filesDir, fileName)
+        inputStream.use { input ->
+            file.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        }
+        return file.absolutePath
     }
 
     private fun formatTimestampToDate(timestamp: Long): String {

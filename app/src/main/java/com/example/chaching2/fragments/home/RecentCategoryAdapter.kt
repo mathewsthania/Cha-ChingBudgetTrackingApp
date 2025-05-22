@@ -42,9 +42,9 @@ class RecentCategoryAdapter(
         val icon = holder.itemView.findViewById<ImageView>(R.id.categoryIcon)
         val text = holder.itemView.findViewById<TextView>(R.id.categoryName)
 
-        if (mainCategoryColorMap.containsKey(category.name)) {
+        if (mainCategoryColorMap.containsKey(category.categoryName)) {
             // Main category -> use main color and icon
-            val (bgRes, textColorRes) = mainCategoryColorMap[category.name]!!
+            val (bgRes, textColorRes) = mainCategoryColorMap[category.categoryName]!!
             container.setBackgroundResource(bgRes)
             text.setTextColor(ContextCompat.getColor(context, textColorRes))
         } else {
@@ -54,7 +54,7 @@ class RecentCategoryAdapter(
         }
 
         icon.setImageResource(category.iconResId)
-        text.text = category.name
+        text.text = category.categoryName
     }
 
     override fun getItemCount(): Int {

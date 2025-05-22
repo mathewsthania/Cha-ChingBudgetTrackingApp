@@ -23,6 +23,7 @@ data class Transaction(
     var transactionId: Long = 0,
 
     var userId: Long = 0,
+    var uid: String = "",
     var amount: Double = 0.0,
     var date: Long = 0L,
     var time: String = "",
@@ -37,7 +38,7 @@ data class Transaction(
 ) {
     // Required for Firebase deserialization
     constructor() : this(
-        0, 0, 0.0, 0L, "", "",
+        0, 0,"", 0.0, 0L, "", "",
         null, null, null, null, null
     )
 }
