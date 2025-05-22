@@ -172,7 +172,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Floating Add Budget Button (moved here!) -->
+    <!-- Floating Add MonthlyBudget Button -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/AddBudgetButton"
         android:layout_width="60dp"
@@ -182,9 +182,9 @@
         android:layout_marginTop="20dp"
         android:background="@drawable/home_add_expense_button_background"
         android:clickable="true"
+        android:focusable="true"
         android:contentDescription="Budget"
         android:elevation="8dp"
-        android:focusable="true"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/dashboard_content_container">

@@ -179,8 +179,16 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
             )
 
             if (fileUri != null) {
+                try {
+                    requireContext().contentResolver.openInputStream(fileUri!!)?.close()
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Selected file is invalid or missing.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
                 val storageRef = FirebaseStorage.getInstance().reference
                     .child("receipts/${UUID.randomUUID()}")
+
                 storageRef.putFile(fileUri!!)
                     .addOnSuccessListener {
                         storageRef.downloadUrl.addOnSuccessListener { uri ->
@@ -190,12 +198,13 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                         }
                     }
                     .addOnFailureListener {
-                        Toast.makeText(requireContext(), "Upload failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "Failed to upload file.", Toast.LENGTH_SHORT).show()
                     }
             } else {
                 saveToFirebaseDatabase(baseTransaction)
                 insertToLocalDB(baseTransaction)
             }
+
         }
     }
 
@@ -262,23 +271,6 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         activity.setUpNavigation()
         activity.setSelectedTab(NavBarTabs.HOME)
     }
-
-    /*companion object {
-        @Volatile private var INSTANCE: AppDatabase? = null
-
-        fun getDatabase(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "chaching_database"
-                ).build()
-                INSTANCE = instance
-                instance
-            }
-        }
-    }*/
-
 
     private fun convertDateToTimestamp(dateString: String): Long {
         val format = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
