@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/categoryTotalsDialogLayout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/rounded_dialog_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/dialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Category Totals"
+        android:fontFamily="@font/fredoka_medium"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:textColor="@color/white" />
+
+    <Space
+        android:layout_width="40dp"
+        android:layout_height="15dp"/>
+
+    <LinearLayout
+        android:layout_width="330dp"
+        android:layout_height="3dp"
+        android:layout_gravity="center"
+        android:background="@drawable/white_line_background"
+        android:orientation="vertical" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:id="@+id/totalsText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:fontFamily="@font/fredoka_medium"
+            android:textColor="@color/black" />
+    </ScrollView>
+
+    <Button
+        android:id="@+id/okButton"
+        android:layout_width="250dp"
+        android:layout_height="35dp"
+        android:layout_gravity="center"
+        android:fontFamily="@font/fredoka_medium"
+        android:textAlignment="center"
+        android:paddingTop="5dp"
+        android:text="Exit"
+        android:textSize="18dp"
+        android:textColor="@android:color/black"
+        android:background="@drawable/white_rounded_button"/>
+</LinearLayout>

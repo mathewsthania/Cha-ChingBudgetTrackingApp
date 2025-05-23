@@ -1,45 +1,26 @@
 {
   "project_info": {
-    "project_number": "1076287449372",
-    "firebase_url": "https://chaching-database-default-rtdb.europe-west1.firebasedatabase.app",
-    "project_id": "chaching-database",
-    "storage_bucket": "chaching-database.firebasestorage.app"
+    "project_number": "309404631927",
+    "project_id": "chaching-firestore-database",
+    "storage_bucket": "chaching-firestore-database.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1076287449372:android:7c027390554ba11dc1f2d9",
+        "mobilesdk_app_id": "1:309404631927:android:96b1988891c073d7e65772",
         "android_client_info": {
           "package_name": "com.example.chaching2"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "1076287449372-u468peb9jdg6uvehjdajhkbggieh56b9.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.chaching2",
-            "certificate_hash": "e0173dd5690239d63ddbbe2e6b4d34c66f81a77e"
-          }
-        },
-        {
-          "client_id": "1076287449372-j0q5b3h6jf9in82pqapiddu1pg8j84gd.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBdBlXzsvbVPxrycjf5hfQagCQTZ4I4e_A"
+          "current_key": "AIzaSyAwHzavod5nkh9QScLR804zlxznPI4gKMo"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1076287449372-j0q5b3h6jf9in82pqapiddu1pg8j84gd.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

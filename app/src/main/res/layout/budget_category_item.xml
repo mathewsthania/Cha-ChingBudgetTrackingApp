@@ -14,7 +14,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Budget Category on the top left -->
+        <!-- MonthlyBudget Category on the top left -->
         <TextView
             android:id="@+id/CategoryName"
             android:layout_width="wrap_content"
@@ -38,7 +38,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- Budget label on the left -->
+            <!-- MonthlyBudget label on the left -->
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

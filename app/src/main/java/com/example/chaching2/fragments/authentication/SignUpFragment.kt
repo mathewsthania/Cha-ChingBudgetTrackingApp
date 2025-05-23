@@ -22,7 +22,11 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
-import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
 import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -36,7 +40,7 @@ class SignUpFragment : Fragment() {
 
     private lateinit var userDao: UserDAO
     private lateinit var auth: FirebaseAuth
-    private lateinit var dbRef: DatabaseReference
+    private lateinit var firestore: FirebaseFirestore
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -48,8 +52,7 @@ class SignUpFragment : Fragment() {
         val database = AppDatabase.getDatabase(requireContext())
         userDao = database.userDAO()
         auth = FirebaseAuth.getInstance()
-        dbRef = FirebaseDatabase.getInstance().getReference("users")
-
+        val firestore = Firebase.firestore // firestore added
         binding.signUpButton.setOnClickListener {
             handleSignUp()
         }
@@ -65,6 +68,8 @@ class SignUpFragment : Fragment() {
     }
 
     private fun handleSignUp() {
+        val firestore = Firebase.firestore
+
         val name = binding.name.text.toString().trim()
         val surname = binding.surname.text.toString().trim()
         val email = binding.email.text.toString().trim()
@@ -94,25 +99,24 @@ class SignUpFragment : Fragment() {
         showLoading(true)
 
         // Check if username already exists in Firebase Realtime DB
-        dbRef.orderByChild("username").equalTo(username)
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    if (snapshot.exists()) {
-                        showLoading(false)
-                        Toast.makeText(requireContext(), "Username already exists", Toast.LENGTH_SHORT).show()
-                    } else {
-                        createFirebaseUser(name, surname, email, username, password)
-                    }
-                }
-
-                override fun onCancelled(error: DatabaseError) {
+        firestore.collection("users").whereEqualTo("username", username).get()
+            .addOnSuccessListener { documents ->
+                if (!documents.isEmpty) {
                     showLoading(false)
-                    Toast.makeText(requireContext(), "Database error: ${error.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Username already exists", Toast.LENGTH_SHORT).show()
+                } else {
+                    createFirebaseUser(name, surname, email, username, password)
                 }
-            })
+            }
+            .addOnFailureListener {
+                showLoading(false)
+                Toast.makeText(requireContext(), "Error checking username: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun createFirebaseUser(name: String, surname: String, email: String, username: String, password: String) {
+        val firestore = Firebase.firestore
+
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
@@ -127,7 +131,7 @@ class SignUpFragment : Fragment() {
                         email = email
                     )
 
-                    dbRef.child(firebaseUid).setValue(newUser)
+                    firestore.collection("users").document(firebaseUid).set(newUser)
                         .addOnSuccessListener {
                             lifecycleScope.launch {
                                 val userId = withContext(Dispatchers.IO) {

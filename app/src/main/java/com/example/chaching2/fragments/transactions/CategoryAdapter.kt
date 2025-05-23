@@ -10,7 +10,7 @@ import com.example.chaching2.Category
 import com.example.chaching2.R
 
 
-class CategoryAdapter(private val categories: List<Category>,     private val onItemClick: (String) -> Unit
+class CategoryAdapter(private val categories: List<Category>,     private val onItemClick: (Category) -> Unit
 ) :
 
     RecyclerView.Adapter<CategoryAdapter.CategoryViewHolder>() {
@@ -29,10 +29,10 @@ class CategoryAdapter(private val categories: List<Category>,     private val on
     override fun onBindViewHolder(holder: CategoryViewHolder, position: Int) {
         val category = categories[position]
         holder.icon.setImageResource(category.iconResId)
-        holder.name.text = category.name
+        holder.name.text = category.categoryName
 
         holder.itemView.setOnClickListener {
-            onItemClick(category.name)
+            onItemClick(category)
         }
     }
 

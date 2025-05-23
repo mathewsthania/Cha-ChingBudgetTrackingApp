@@ -3,8 +3,6 @@ package com.example.chaching2.fragments.transactions
 import android.app.Dialog
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.CalendarView
@@ -25,6 +23,7 @@ private const val ARG_PARAM2 = "param2"
  * create an instance of this fragment.
  */
 class AddTransactionCalendarDialogFragment(
+    private val currentSelectedDate: String?,
     private val onDateSelected: (String) -> Unit
 ) : DialogFragment() {
 
@@ -32,6 +31,7 @@ class AddTransactionCalendarDialogFragment(
         val dialog = Dialog(requireContext())
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(R.layout.fragment_add_transaction_calendar_dialog)
+
         dialog.window?.setLayout(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
@@ -40,6 +40,19 @@ class AddTransactionCalendarDialogFragment(
         dialog.setCanceledOnTouchOutside(true)
 
         val calendarView = dialog.findViewById<CalendarView>(R.id.calendarView)
+
+        if (!currentSelectedDate.isNullOrBlank()) {
+            val format = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            try {
+                val date = format.parse(currentSelectedDate)
+                if (date != null) {
+                    calendarView.date = date.time
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
         calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
             val cal = Calendar.getInstance()
             cal.set(year, month, dayOfMonth)
@@ -52,23 +65,8 @@ class AddTransactionCalendarDialogFragment(
     }
 
     companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment AddTransactionCalendarDialogFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String, onDateSelected: (String) -> Unit): AddTransactionCalendarDialogFragment {
-            val fragment = AddTransactionCalendarDialogFragment(onDateSelected)
-            fragment.arguments = Bundle().apply {
-                putString("param1", param1)
-                putString("param2", param2)
-            }
-            return fragment
+        fun newInstance(currentSelectedDate: String?, onDateSelected: (String) -> Unit): AddTransactionCalendarDialogFragment {
+            return AddTransactionCalendarDialogFragment(currentSelectedDate, onDateSelected)
         }
     }
 }

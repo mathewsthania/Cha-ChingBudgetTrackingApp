@@ -9,10 +9,9 @@
     tools:context=".fragments.transactions.select_category_fragment">
 
     <FrameLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <androidx.cardview.widget.CardView
             android:id="@+id/selectCategoryHeadingCard"
@@ -77,14 +76,12 @@
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="1179dp"
-            android:layout_marginEnd="2dp"
-            android:fillViewport="true">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_marginTop="140dp"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical">
 
                 <Space
@@ -468,34 +465,44 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_height="55dp"
+                    android:background="@color/bluebackgroundcolour"
+                    android:orientation="horizontal"
+                    android:gravity="center">
 
                     <TextView
                         android:id="@+id/textView2"
                         android:layout_width="250dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/fredoka"
+                        android:layout_marginLeft="70dp"
+                        android:gravity="center"
+                        android:fontFamily="@font/fredoka_medium"
                         android:text="User Categories"
-                        android:textSize="20sp" />
+                        android:textColor="@color/white"
+                        android:textSize="30sp" />
 
                     <Space
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1" />
-
-
                 </LinearLayout>
+
                 <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/categoryRecyclerView"
+                    android:id="@+id/recyclerViewUserCategories"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="45dp"
                     android:layout_marginTop="16dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:clipToPadding="false"
                     android:nestedScrollingEnabled="false"
                     />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="450dp" />
+
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 

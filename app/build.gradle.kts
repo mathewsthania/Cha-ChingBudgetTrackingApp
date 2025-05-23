@@ -57,12 +57,6 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging-ktx")
     implementation("com.google.firebase:firebase-storage-ktx")
 
-    /*implementation("com.google.firebase:firebase-appcheck-playintegrity")
-    implementation("com.google.firebase:firebase-appcheck-debug")*/
-
-
-
-
     // AndroidX & Material Design
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
@@ -94,6 +88,10 @@ dependencies {
 
     // JSON Parsing
     implementation("com.google.code.gson:gson:2.10.1")
+
+    // Glide image loading library
+    implementation("com.github.bumptech.glide:glide:4.15.1")
+    kapt("com.github.bumptech.glide:compiler:4.15.1")
 
     // Testing
     testImplementation(libs.junit)

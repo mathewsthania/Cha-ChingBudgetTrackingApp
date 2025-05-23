@@ -1,17 +1,23 @@
 package com.example.chaching2.fragments.home
 
+import android.app.AlertDialog
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.chaching2.R
 import com.example.chaching2.data.model.Transaction
 import java.text.SimpleDateFormat
 import java.util.*
+import android.util.Base64
 
 class SearchedExpensesAdapter(
     private val context: Context,
@@ -22,6 +28,9 @@ class SearchedExpensesAdapter(
         val amountText: TextView = itemView.findViewById(R.id.expenseAmount)
         val categoryText: TextView = itemView.findViewById(R.id.expenseCategoryName)
         val dateText: TextView = itemView.findViewById(R.id.expenseDate)
+
+        val receiptImageView: LinearLayout = itemView.findViewById(R.id.attachedReceiptBox)
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -33,6 +42,23 @@ class SearchedExpensesAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val transaction = transactions[position]
+
+        holder.itemView.setOnClickListener {
+            Log.d("Adapter", "Item clicked at position $position")
+            Toast.makeText(context, "Item clicked at position $position", Toast.LENGTH_SHORT).show()
+        }
+
+        holder.receiptImageView.setOnClickListener {
+            Log.d("Adapter", "Receipt box clicked at position $position")
+            Toast.makeText(context, "Clicked receipt at position $position", Toast.LENGTH_SHORT).show()
+
+            val receiptUrl = transaction.receiptImage
+            if (receiptUrl.isNullOrEmpty()) {
+                Toast.makeText(context, "No image attached.", Toast.LENGTH_SHORT).show()
+            } else {
+                showReceiptImageDialog(receiptUrl, holder.itemView.context)
+            }
+        }
 
         // Format the amount
         holder.amountText.text = "R${transaction.amount}"
@@ -64,6 +90,31 @@ class SearchedExpensesAdapter(
 
         itemView.findViewById<LinearLayout>(R.id.expenseCategoryIcon)
             .setBackgroundResource(iconRes)
+    }
+
+    private fun showReceiptImageDialog(base64Image: String, viewContext: Context) {
+        try {
+            // Decode base64 image string
+            val decodedBytes = Base64.decode(base64Image, Base64.DEFAULT)
+            val bitmap = android.graphics.BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+
+            // Create an ImageView to show in dialog
+            val imageView = ImageView(viewContext).apply {
+                setImageBitmap(bitmap)
+                adjustViewBounds = true
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
+
+            // Show in AlertDialog
+            AlertDialog.Builder(viewContext)
+                .setTitle("Attached Receipt")
+                .setView(imageView)
+                .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+                .show()
+        } catch (e: Exception) {
+            Toast.makeText(viewContext, "Failed to decode image.", Toast.LENGTH_SHORT).show()
+            Log.e("Base64Decode", "Error decoding base64 image", e)
+        }
     }
 
     // Category-to-style mappings (can be moved elsewhere)

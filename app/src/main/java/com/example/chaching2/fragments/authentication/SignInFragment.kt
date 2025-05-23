@@ -28,6 +28,11 @@ import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.QuerySnapshot
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.ktx.Firebase
 
 class SignInFragment : Fragment() {
 
@@ -54,73 +59,66 @@ class SignInFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            val usersRef = FirebaseDatabase.getInstance().getReference("users")
+            val firestore = Firebase.firestore
 
-            usersRef.orderByChild("username").equalTo(username)
-                .addListenerForSingleValueEvent(object : ValueEventListener {
-                    override fun onDataChange(snapshot: DataSnapshot) {
-                        if (!snapshot.exists()) {
-                            Toast.makeText(requireContext(), "Username not found", Toast.LENGTH_SHORT).show()
-                            return
-                        }
+            firestore.collection("users")
+                .whereEqualTo("username", username)
+                .get()
+                .addOnSuccessListener { documents ->
+                    if (documents.isEmpty) {
+                        Toast.makeText(requireContext(), "Username not found", Toast.LENGTH_SHORT).show()
+                        return@addOnSuccessListener
+                    }
 
-                        val userSnapshot = snapshot.children.first()
-                        val user = userSnapshot.getValue(User::class.java)
+                    val userDoc = documents.first()
+                    val user = userDoc.toObject(User::class.java)
 
-                        if (user?.email.isNullOrBlank() || user.username.isNullOrBlank()) {
-                            Toast.makeText(requireContext(), "User data is incomplete", Toast.LENGTH_SHORT).show()
-                            return
-                        }
-
-                        val email = user.email!!
-
-                        FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
-                            .addOnCompleteListener { task ->
-                                if (task.isSuccessful) {
-                                    viewLifecycleOwner.lifecycleScope.launch {
-                                        val userId = withContext(Dispatchers.IO) {
-                                            val existingUser = userDao.getUserByUsername(user.username)
-                                            if (existingUser == null) {
-                                                userDao.insertUser(user)
-                                            }
-                                            userDao.getUserByUsername(user.username)?.userId ?: 0L
+                    val email = user.email ?: ""
+                    FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
+                        .addOnCompleteListener { task ->
+                            if (task.isSuccessful) {
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    val userId = withContext(Dispatchers.IO) {
+                                        val existingUser = userDao.getUserByUsername(user.username)
+                                        if (existingUser == null) {
+                                            userDao.insertUser(user)
                                         }
-
-                                        val session = SessionManager(requireContext())
-                                        session.saveUsername(user.username)
-                                        session.saveName(user.name)
-                                        session.saveUserId(userId)
-
-                                        val sharedPrefs = requireActivity().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                                        sharedPrefs.edit().putLong("userId", userId).apply()
-
-                                        val prefs = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
-                                        val isFirstTime = prefs.getBoolean("is_first_time", true)
-                                        prefs.edit().putBoolean("is_logged_in", true).apply()
-
-                                        if (isFirstTime) {
-                                            parentFragmentManager.beginTransaction()
-                                                .replace(R.id.fragment_container, TutorialPage1Fragment())
-                                                .commit()
-                                        } else {
-                                            (requireActivity() as MainActivity).setUpNavigation()
-                                            (requireActivity() as MainActivity).setSelectedTab(NavBarTabs.HOME)
-                                        }
+                                        userDao.getUserByUsername(user.username)?.userId ?: 0L
                                     }
-                                } else {
-                                    val message = when (val exception = task.exception) {
-                                        is FirebaseAuthInvalidCredentialsException -> "Incorrect password"
-                                        else -> "Authentication failed: ${exception?.localizedMessage}"
+
+                                    val session = SessionManager(requireContext())
+                                    session.saveUsername(user.username)
+                                    session.saveName(user.name)
+                                    session.saveUserId(userId)
+
+                                    val sharedPrefs = requireActivity().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                                    sharedPrefs.edit().putLong("userId", userId).apply()
+
+                                    val prefs = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+                                    val isFirstTime = prefs.getBoolean("is_first_time", true)
+                                    prefs.edit().putBoolean("is_logged_in", true).apply()
+
+                                    if (isFirstTime) {
+                                        parentFragmentManager.beginTransaction()
+                                            .replace(R.id.fragment_container, TutorialPage1Fragment())
+                                            .commit()
+                                    } else {
+                                        (requireActivity() as MainActivity).setUpNavigation()
+                                        (requireActivity() as MainActivity).setSelectedTab(NavBarTabs.HOME)
                                     }
-                                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                                 }
+                            } else {
+                                val message = when (val exception = task.exception) {
+                                    is FirebaseAuthInvalidCredentialsException -> "Incorrect password"
+                                    else -> "Authentication failed: ${exception?.localizedMessage}"
+                                }
+                                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
                             }
-                    }
-
-                    override fun onCancelled(error: DatabaseError) {
-                        Toast.makeText(requireContext(), "Database error: ${error.message}", Toast.LENGTH_LONG).show()
-                    }
-                })
+                        }
+                }
+                .addOnFailureListener {
+                    Toast.makeText(requireContext(), "Sign-in failed: ${it.message}", Toast.LENGTH_SHORT).show()
+                }
         }
 
         val signUpLinkButton = view.findViewById<Button>(R.id.signUpLink_Button)

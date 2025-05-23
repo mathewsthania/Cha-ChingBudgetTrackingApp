@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.core.os.bundleOf
 import com.example.chaching2.R
+import com.example.chaching2.activities.MainActivity
 import kotlin.properties.Delegates
 
 class SelectIconFragment : Fragment() {
@@ -63,6 +64,8 @@ class SelectIconFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        (activity as? MainActivity)?.showNavigation(false)
+
         val backButton = view.findViewById<ImageView>(R.id.backbutton_transaction)
         backButton.setOnClickListener {
             parentFragmentManager.popBackStack()
@@ -86,27 +89,28 @@ class SelectIconFragment : Fragment() {
             R.drawable.category_choose_icon1_4,
             R.drawable.category_choose_icon1_5,
             R.drawable.category_choose_icon1_6,
-            R.drawable.category_choose_icon2_0,
-            R.drawable.category_choose_icon1_9,
-            R.drawable.category_choose_icon1_8,
             R.drawable.category_choose_icon1_7,
+            R.drawable.category_choose_icon1_8,
+            R.drawable.category_choose_icon1_9,
+            R.drawable.category_choose_icon2_0,
             R.drawable.category_choose_icon2_1,
             R.drawable.category_choose_icon2_2,
             R.drawable.category_choose_icon2_3,
             R.drawable.category_choose_icon2_4,
-            R.drawable.category_choose_icon2_8,
-            R.drawable.category_choose_icon2_7,
+            R.drawable.category_choose_icon2_5,
             R.drawable.category_choose_icon2_6,
-            R.drawable.category_choose_icon2_5
+            R.drawable.category_choose_icon2_7,
+            R.drawable.category_choose_icon2_8
         )
 
         return iconImageViews[index]
     }
+
     private fun sendIconBack() {
         parentFragmentManager.setFragmentResult(
-            "icon_selected_result",
-            bundleOf("iconResId" to selectedIconResId)
+            "iconRequestKey", // Change this if needed
+            bundleOf("selectedIcon" to selectedIconResId) // Key should match what the receiver listens for
         )
-        parentFragmentManager.popBackStack() // Go back to previous fragment
+        parentFragmentManager.popBackStack()
     }
 }
