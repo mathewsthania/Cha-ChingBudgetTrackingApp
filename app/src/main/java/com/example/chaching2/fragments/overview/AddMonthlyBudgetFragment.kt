@@ -2,7 +2,10 @@ package com.example.chaching2.fragments.overview
 
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -12,31 +15,52 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import com.example.chaching2.R
 import com.example.chaching2.activities.MainActivity
 import com.example.chaching2.activities.NavBarTabs
+import com.example.chaching2.data.AppDatabase
 import com.example.chaching2.data.model.MonthlyBudget
+import com.example.chaching2.data.model.UserCategory
+import com.example.chaching2.data.repository.MonthlyBudgetRepository
 import com.example.chaching2.data.viewmodel.MonthlyBudgetViewModel
-import com.example.chaching2.data.viewmodel.TransactionViewModel
+import com.example.chaching2.data.viewmodel.MonthlyBudgetViewModelFactory
+import com.example.chaching2.fragments.authentication.SessionManager
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Calendar
+import kotlin.jvm.java
 
-class AddMonthlyBudgetFragment : Fragment(R.layout.fragment_add_monthly_budget) {
+class AddMonthlyBudgetFragment : Fragment() {
 
-    private lateinit var categorySpinner: Spinner
-    private lateinit var etMinAmount: EditText
-    private lateinit var etMaxAmount: EditText
-    private lateinit var tvDeadline: TextView
+    private lateinit var spinner: Spinner
+    private lateinit var minInput: EditText
+    private lateinit var maxInput: EditText
+    private lateinit var deadlineTextView: TextView
     private lateinit var backButton: ImageButton
-    private lateinit var btnSave: Button
+    private lateinit var saveButton: Button
 
-    private val monthlyBudgetViewModel: MonthlyBudgetViewModel by viewModels()
-    private val transactionViewModel: TransactionViewModel by viewModels()
+    private lateinit var viewModel: MonthlyBudgetViewModel
+    private var selectedCategory: Pair<String?, String>? = null
 
-    private var selectedCategoryId: Long = -1L
-    private var selectedCategoryName: String = ""
-    private var selectedMonthInt: Int = -1 // 0-based index for months (0 = January)
-    private val userId: Long = 1L // Replace with actual logic to fetch user ID
+    private var firebaseUid: String? = null
+    private var localUserId: Long = -1L
+
+    private var selectedDeadline: Long? = null
+
+    private val userCategories = mutableListOf<Pair<String?, String>>()
+    private lateinit var categoryAdapter: ArrayAdapter<String>
+
+    private val defaultCategories: List<Pair<String?, String>> = listOf(
+        "Housing" to "Housing",
+        "Food & Groceries" to "Food & Groceries",
+        "Transportation" to "Transportation",
+        "Healthcare" to "Healthcare",
+        "Savings" to "Savings",
+        "Lifestyle" to "Lifestyle",
+        "Entertainment" to "Entertainment",
+        "Income" to "Income"
+    )
 
     override fun onResume() {
         super.onResume()
@@ -48,20 +72,51 @@ class AddMonthlyBudgetFragment : Fragment(R.layout.fragment_add_monthly_budget) 
         (activity as? MainActivity)?.showNavigation(true)
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val view = inflater.inflate(R.layout.fragment_add_monthly_budget, container, false)
 
-        categorySpinner = view.findViewById(R.id.spinnerCategory)
-        etMinAmount = view.findViewById(R.id.etMinAmount)
-        etMaxAmount = view.findViewById(R.id.etMaxAmount)
-        tvDeadline = view.findViewById(R.id.tvDeadline)
+        val sessionManager = SessionManager(requireContext())
+        localUserId = sessionManager.getUserId()
+        firebaseUid = FirebaseAuth.getInstance().currentUser?.uid
+
+        spinner = view.findViewById(R.id.spinnerCategory)
+        minInput = view.findViewById(R.id.etMinAmount)
+        maxInput = view.findViewById(R.id.etMaxAmount)
+        deadlineTextView = view.findViewById(R.id.tvDeadline)
         backButton = view.findViewById(R.id.BackToDashboardButton)
-        btnSave = view.findViewById(R.id.btnSaveBudget)
+        saveButton = view.findViewById(R.id.btnSaveBudget)
 
-        setupCategorySpinner()
-        setupDeadlinePicker()
+        val dao = AppDatabase.getDatabase(requireContext()).monthlyBudgetDAO()
+        val repository = MonthlyBudgetRepository(dao)
+        val factory = MonthlyBudgetViewModelFactory(repository)
+        viewModel = ViewModelProvider(this, factory)[MonthlyBudgetViewModel::class.java]
 
-        btnSave.setOnClickListener {
+        setupSpinner()
+        loadCategories()
+
+        deadlineTextView.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            DatePickerDialog(
+                requireContext(),
+                { _, year, month, dayOfMonth ->
+                    val selectedDate = "$dayOfMonth/${month + 1}/$year"
+                    deadlineTextView.text = selectedDate
+
+                    val selectedCalendar = Calendar.getInstance()
+                    selectedCalendar.set(year, month, dayOfMonth, 0, 0, 0)
+                    selectedCalendar.set(Calendar.MILLISECOND, 0)
+                    selectedDeadline = selectedCalendar.timeInMillis
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            ).show()
+        }
+
+        saveButton.setOnClickListener {
             saveBudget()
         }
 
@@ -71,85 +126,98 @@ class AddMonthlyBudgetFragment : Fragment(R.layout.fragment_add_monthly_budget) 
                 setSelectedTab(NavBarTabs.OVERVIEW)
             }
         }
+
+        return view
     }
 
-    private fun setupCategorySpinner() {
-        transactionViewModel.getDistinctCategories().observe(viewLifecycleOwner) { categories ->
-            if (categories.isNotEmpty()) {
-                val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, categories)
-                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                categorySpinner.adapter = adapter
+    private fun setupSpinner() {
+        categoryAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, mutableListOf())
+        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = categoryAdapter
 
-                categorySpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                    override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                        selectedCategoryName = categories[position]
-                        selectedCategoryId = getCategoryIdByName(categories[position])
-                    }
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                selectedCategory = userCategories[position]
+            }
 
-                    override fun onNothingSelected(parent: AdapterView<*>?) {}
-                }
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                selectedCategory = null
             }
         }
     }
 
-    private fun setupDeadlinePicker() {
-        tvDeadline.setOnClickListener {
-            val calendar = Calendar.getInstance()
-            DatePickerDialog(requireContext(), { _, year, month, _ ->
-                val monthNames = arrayOf(
-                    "January", "February", "March", "April", "May", "June",
-                    "July", "August", "September", "October", "November", "December"
-                )
-
-                selectedMonthInt = month // Save for storage
-                tvDeadline.text = monthNames[month] // Display readable month
-            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
-        }
-    }
-
-    private fun saveBudget() {
-        val min = etMinAmount.text.toString().toDoubleOrNull()
-        val max = etMaxAmount.text.toString().toDoubleOrNull()
-
-        if (min == null || max == null || selectedMonthInt == -1) {
-            Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show()
+    private fun loadCategories() {
+        if (firebaseUid == null) {
+            Toast.makeText(requireContext(), "User not found", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val newBudget = MonthlyBudget(
-            userId = userId,
-            categoryId = selectedCategoryId,
-            category = selectedCategoryName,
+        userCategories.clear()
+        userCategories.addAll(defaultCategories)
+        categoryAdapter.clear()
+        categoryAdapter.addAll(userCategories.map { it.second })
+        categoryAdapter.notifyDataSetChanged()
+
+        val db = FirebaseFirestore.getInstance()
+        db.collection("user_categories")
+            .document(firebaseUid!!)
+            .collection("categories")
+            .get()
+            .addOnSuccessListener { result ->
+                val customCategories = result.documents.mapNotNull { doc ->
+                    val userCategory = doc.toObject(UserCategory::class.java)
+                    if (!userCategory?.categoryName.isNullOrEmpty()) {
+                        Log.d("Firestore", "Custom Category: ${userCategory!!.categoryName}")
+                        userCategory.categoryId to userCategory.categoryName!!
+                    } else {
+                        null
+                    }
+                }
+
+                userCategories.addAll(customCategories)
+                categoryAdapter.clear()
+                categoryAdapter.addAll(userCategories.map { it.second })
+                categoryAdapter.notifyDataSetChanged()
+
+                Log.d("Firestore", "Total categories loaded: ${userCategories.size}")
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Failed to load categories: ", e)
+                Toast.makeText(requireContext(), "Failed to load user categories", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun saveBudget() {
+        val min = minInput.text.toString().toDoubleOrNull() ?: 0.0
+        val max = maxInput.text.toString().toDoubleOrNull() ?: 0.0
+
+        val deadline = selectedDeadline
+        if (deadline == null) {
+            Toast.makeText(requireContext(), "Please select a deadline date", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (firebaseUid == null) {
+            Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (localUserId == 0L) {
+            Toast.makeText(requireContext(), "Local user ID not found", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val budget = MonthlyBudget(
+            userId = localUserId,
+            uid = firebaseUid ?: "",
+            userCategoryId = selectedCategory?.first,
+            categoryName = selectedCategory?.second,
             minAmount = min,
             maxAmount = max,
-            month = selectedMonthInt // Store 0-based index
+            deadline = deadline
         )
 
-        monthlyBudgetViewModel.insertMonthlyBudget(newBudget)
+        viewModel.saveBudget(budget)
         Toast.makeText(requireContext(), "Budget saved", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun getCategoryIdByName(categoryName: String): Long {
-        return when (categoryName) {
-            "Housing" -> 1L
-            "Groceries" -> 2L
-            "Transport" -> 3L
-            "Entertainment" -> 4L
-            else -> -1L
-        }
-    }
-
-    private fun getCategoryIdFromCategoryName(categoryName: String): Long {
-        // Placeholder for real DB lookup
-        return 1L
-    }
-
-    private fun getCategoryIdsForCategories(categories: List<String>): List<Long> {
-        val categoryIds = mutableListOf<Long>()
-        for (category in categories) {
-            val categoryId = getCategoryIdFromCategoryName(category)
-            categoryIds.add(categoryId)
-        }
-        return categoryIds
     }
 }

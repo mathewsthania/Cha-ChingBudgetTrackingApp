@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.activityViewModels
+import com.example.chaching2.fragments.authentication.SessionManager
 
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
@@ -18,6 +19,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Initialize SessionManager and get user ID
+        val sessionManager = SessionManager(requireContext())
+        val userId = sessionManager.getUserId()
 
         // Initialize views
         bubbleBudget = view.findViewById(R.id.bubble_budget)
@@ -58,6 +63,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
 
         addBudgetButton.setOnClickListener {
+            val addBudgetFragment = AddMonthlyBudgetFragment()
+
+            // Pass the userId to the fragment using arguments
+            val bundle = Bundle()
+            bundle.putString("USER_ID", userId.toString())
+            addBudgetFragment.arguments = bundle
+
             requireActivity().supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, AddMonthlyBudgetFragment())
                 .addToBackStack(null)

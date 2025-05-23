@@ -22,34 +22,8 @@ interface MonthlyBudgetDAO {
     suspend fun deleteBudget(budget: MonthlyBudget)
 
     @Query("SELECT * FROM monthly_budget WHERE userId = :userId")
-    suspend fun getBudgetsForUser(userId: Long): List<MonthlyBudget>
+    suspend fun getBudgetsByUser(userId: Long): List<MonthlyBudget>
 
-    @Query("SELECT * FROM monthly_budget WHERE userId = :userId")
-    fun observeBudgetsForUser(userId: Long): LiveData<List<MonthlyBudget>>
-
-    @Query("SELECT * FROM monthly_budget WHERE userId = :userId AND month = :month")
-    suspend fun getBudgetsForUserByMonth(userId: Long, month: String): List<MonthlyBudget>
-
-    @Query("SELECT * FROM monthly_budget WHERE userId = :userId AND month = :month")
-    fun observeBudgetsForUserByMonth(userId: Long, month: String): LiveData<List<MonthlyBudget>>
-
-    @Query("SELECT * FROM monthly_budget WHERE userId = :userId AND month = :month")
-    fun getBudgetsForUserAndMonth(userId: Long, month: String): LiveData<List<MonthlyBudget>>
-
-    @Query("""
-        SELECT * FROM monthly_budget 
-        WHERE userId = :userId 
-          AND category = :categoryId 
-          AND month = :month 
-        LIMIT 1
-    """)
-    suspend fun getBudgetForUserCategoryAndMonth(userId: Long, categoryId: Long, month: String): MonthlyBudget?
-
-    @Query("""
-        SELECT EXISTS(
-            SELECT 1 FROM monthly_budget 
-            WHERE userId = :userId AND category = :category AND month = :month
-        )
-    """)
-    suspend fun existsForUserAndCategory(userId: Long, category: String, month: String): Boolean
+    @Query("SELECT * FROM monthly_budget WHERE userCategoryId = :categoryId")
+    suspend fun getBudgetByCategory(categoryId: String): MonthlyBudget?
 }
