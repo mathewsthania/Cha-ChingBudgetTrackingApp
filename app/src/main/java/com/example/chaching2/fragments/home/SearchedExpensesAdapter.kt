@@ -6,15 +6,18 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.chaching2.R
 import com.example.chaching2.data.model.Transaction
 import java.text.SimpleDateFormat
 import java.util.*
-import android.widget.Toast
+import android.util.Base64
 
 class SearchedExpensesAdapter(
     private val context: Context,
@@ -26,8 +29,7 @@ class SearchedExpensesAdapter(
         val categoryText: TextView = itemView.findViewById(R.id.expenseCategoryName)
         val dateText: TextView = itemView.findViewById(R.id.expenseDate)
 
-        val attachedReceiptButton: LinearLayout = itemView.findViewById(R.id.attachedReceiptButton)
-        val attatchedRecieptBox: LinearLayout = itemView.findViewById(R.id.attatchedRecieptBox)
+        val receiptImageView: LinearLayout = itemView.findViewById(R.id.attachedReceiptBox)
 
     }
 
@@ -41,14 +43,21 @@ class SearchedExpensesAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val transaction = transactions[position]
 
-        holder.attatchedRecieptBox.isClickable = true
-        holder.attatchedRecieptBox.isFocusable = false
-        holder.attatchedRecieptBox.setOnClickListener {
-            AlertDialog.Builder(context)
-                .setTitle("Test Dialog")
-                .setMessage("Button clicked successfully!")
-                .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
-                .show()
+        holder.itemView.setOnClickListener {
+            Log.d("Adapter", "Item clicked at position $position")
+            Toast.makeText(context, "Item clicked at position $position", Toast.LENGTH_SHORT).show()
+        }
+
+        holder.receiptImageView.setOnClickListener {
+            Log.d("Adapter", "Receipt box clicked at position $position")
+            Toast.makeText(context, "Clicked receipt at position $position", Toast.LENGTH_SHORT).show()
+
+            val receiptUrl = transaction.receiptImage
+            if (receiptUrl.isNullOrEmpty()) {
+                Toast.makeText(context, "No image attached.", Toast.LENGTH_SHORT).show()
+            } else {
+                showReceiptImageDialog(receiptUrl, holder.itemView.context)
+            }
         }
 
         // Format the amount
@@ -83,19 +92,29 @@ class SearchedExpensesAdapter(
             .setBackgroundResource(iconRes)
     }
 
-    private fun showImageDialog(context: Context, imageUrl: String) {
-        val dialog = android.app.Dialog(context)
-        dialog.setContentView(R.layout.dialog_image_viewer)
+    private fun showReceiptImageDialog(base64Image: String, viewContext: Context) {
+        try {
+            // Decode base64 image string
+            val decodedBytes = Base64.decode(base64Image, Base64.DEFAULT)
+            val bitmap = android.graphics.BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
 
-        val imageView = dialog.findViewById<android.widget.ImageView>(R.id.dialogImageView)
+            // Create an ImageView to show in dialog
+            val imageView = ImageView(viewContext).apply {
+                setImageBitmap(bitmap)
+                adjustViewBounds = true
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
 
-        // Use your preferred image loading lib, e.g. Glide or Picasso
-        // Here, Glide example:
-        com.bumptech.glide.Glide.with(context)
-            .load(imageUrl)
-            .into(imageView)
-
-        dialog.show()
+            // Show in AlertDialog
+            AlertDialog.Builder(viewContext)
+                .setTitle("Attached Receipt")
+                .setView(imageView)
+                .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+                .show()
+        } catch (e: Exception) {
+            Toast.makeText(viewContext, "Failed to decode image.", Toast.LENGTH_SHORT).show()
+            Log.e("Base64Decode", "Error decoding base64 image", e)
+        }
     }
 
     // Category-to-style mappings (can be moved elsewhere)

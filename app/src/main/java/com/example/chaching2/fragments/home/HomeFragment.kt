@@ -17,10 +17,11 @@ import com.example.chaching2.fragments.authentication.SessionManager
 import com.example.chaching2.fragments.transactions.AddTransactionFragment
 import com.example.chaching2.data.model.Transaction
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.*
-import java.text.SimpleDateFormat
 import java.util.*
 import android.os.Handler
+import android.util.Log
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 
 class HomeFragment : Fragment() {
 
@@ -32,7 +33,7 @@ class HomeFragment : Fragment() {
     private lateinit var expenseList: MutableList<Transaction>
     private var userCategoryList: MutableList<Category> = mutableListOf()
 
-    private lateinit var databaseRef: DatabaseReference
+    private val db = FirebaseFirestore.getInstance()
     private val currentUserUid: String? get() = FirebaseAuth.getInstance().currentUser?.uid
 
     override fun onCreateView(
@@ -67,13 +68,14 @@ class HomeFragment : Fragment() {
                 confettiGif.visibility = View.VISIBLE
                 Glide.with(this).asGif().load(R.drawable.confetti).into(confettiGif)
 
-                // Hide confetti after 2 seconds
                 Handler(Looper.getMainLooper()).postDelayed({
                     confettiGif.visibility = View.GONE
                 }, 3000)
             }
+            fetchCurrentMonthExpenses()
         }
     }
+
 
     private fun setupButtons() {
         binding.searchbarButton.setOnClickListener {
@@ -116,68 +118,59 @@ class HomeFragment : Fragment() {
     }
 
     private fun fetchCurrentMonthExpenses() {
-        currentUserUid?.let { uid ->
-            databaseRef = FirebaseDatabase.getInstance().getReference("transactions").child(uid)
+        val uid = currentUserUid ?: return
+        val calendar = Calendar.getInstance()
 
-            val calendar = Calendar.getInstance()
-            calendar.set(Calendar.DAY_OF_MONTH, 1)
-            calendar.set(Calendar.HOUR_OF_DAY, 0)
-            calendar.set(Calendar.MINUTE, 0)
-            calendar.set(Calendar.SECOND, 0)
-            calendar.set(Calendar.MILLISECOND, 0)
-            val startOfMonthMillis = calendar.timeInMillis
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        val monthStart = calendar.timeInMillis
 
-            calendar.add(Calendar.MONTH, 1)
-            val startOfNextMonthMillis = calendar.timeInMillis
+        calendar.add(Calendar.MONTH, 1)
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        val monthEnd = calendar.timeInMillis
 
-            val query = databaseRef.orderByChild("date")
-                .startAt(startOfMonthMillis.toDouble())
-                .endBefore(startOfNextMonthMillis.toDouble())
-
-            query.addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    expenseList.clear()
-                    for (transactionSnap in snapshot.children) {
-                        val transaction = transactionSnap.getValue(Transaction::class.java)
-                        transaction?.let {
-                            expenseList.add(it)
-                        }
+        db.collection("transactions")
+            .document(uid)
+            .collection("user_transactions")
+            .whereGreaterThanOrEqualTo("date", monthStart)
+            .whereLessThan("date", monthEnd)
+            .orderBy("date", Query.Direction.DESCENDING)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                expenseList.clear()
+                for (document in querySnapshot.documents) {
+                    val transaction = document.toObject(Transaction::class.java)
+                    if (transaction != null && transaction.type == "Expense") {
+                        expenseList.add(transaction)
                     }
-                    expenseAdapter.notifyDataSetChanged()
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                    // Handle database error if needed
-                }
-            })
-        }
+                expenseAdapter.notifyDataSetChanged()
+            }
+            .addOnFailureListener { e ->
+                Log.e("HomeFragment", "Failed to fetch expenses: ${e.message}")
+            }
     }
 
     private fun fetchUserCategories() {
         currentUserUid?.let { uid ->
-            val databaseRef = FirebaseDatabase.getInstance().getReference("user_categories").child(uid)
-            databaseRef.addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    if (_binding == null) return  // ✅ Prevent crash if fragment is destroyed
+            db.collection("user_categories").document(uid).collection("categories")
+                .get()
+                .addOnSuccessListener { snapshot ->
+                    if (_binding == null) return@addOnSuccessListener
 
                     userCategoryList.clear()
-                    for (categorySnap in snapshot.children) {
-                        val category = categorySnap.getValue(Category::class.java)
-                        if (category != null) {
-                            userCategoryList.add(category)
-                        }
+                    for (document in snapshot.documents) {
+                        val category = document.toObject(Category::class.java)
+                        category?.let { userCategoryList.add(it) }
                     }
 
-                    // Recreate adapter only if binding still exists
+                    // Re-initialize adapter with updated category list
                     expenseAdapter = ExpenseAdapter(expenseList, userCategoryList)
                     binding.AddedExpensesList.adapter = expenseAdapter
                     expenseAdapter.notifyDataSetChanged()
-                }
 
-                override fun onCancelled(error: DatabaseError) {
-                    // Optional: Log or handle error
+                    // 🔁 Fetch expenses *after* categories are loaded
+                    fetchCurrentMonthExpenses()
                 }
-            })
         }
     }
 

@@ -2,27 +2,29 @@ package com.example.chaching2.fragments.transactions
 
 import android.os.Bundle
 import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import com.example.chaching2.R
 import com.example.chaching2.activities.MainActivity
-import com.google.android.material.textfield.TextInputEditText
-import androidx.fragment.app.activityViewModels
-import com.example.chaching2.data.viewmodel.SharedCategoryViewModel
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import android.widget.Toast
 import com.example.chaching2.data.model.UserCategory
+import com.example.chaching2.data.viewmodel.SharedCategoryViewModel
+import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import java.util.*
 
-private var selectedIconRes:Int = R.drawable.category_choose_icon1_8
+private var selectedIconRes: Int = R.drawable.category_choose_icon1_8
 
 class AddNewCategoryFragment : Fragment() {
 
     private val viewModel: SharedCategoryViewModel by activityViewModels()
+    private val db = FirebaseFirestore.getInstance()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -30,11 +32,10 @@ class AddNewCategoryFragment : Fragment() {
     ): View? {
         parentFragmentManager.setFragmentResultListener("iconRequestKey", this) { _, bundle ->
             val iconResId = bundle.getInt("selectedIcon")
-            // Do something with it, like show it in an ImageView
             view?.findViewById<ImageView>(R.id.iconPlaceHolder)?.setImageResource(iconResId)
             selectedIconRes = iconResId
         }
-        // Inflate the layout for this fragment
+
         return inflater.inflate(R.layout.fragment_add_new_category, container, false)
     }
 
@@ -43,24 +44,18 @@ class AddNewCategoryFragment : Fragment() {
 
         (activity as? MainActivity)?.showNavigation(false)
 
-        // Back Button
-        val backButton = view.findViewById<ImageView>(R.id.backbutton_transaction)
-        backButton.setOnClickListener {
+        view.findViewById<ImageView>(R.id.backbutton_transaction).setOnClickListener {
             parentFragmentManager.popBackStack()
         }
 
-        // Choose Icon
-        val chooseIcon = view.findViewById<androidx.cardview.widget.CardView>(R.id.choose_icon)
-        chooseIcon.setOnClickListener {
+        view.findViewById<androidx.cardview.widget.CardView>(R.id.choose_icon).setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, SelectIconFragment())
                 .addToBackStack(null)
                 .commit()
         }
 
-        // Save Button
-        val saveButton = view.findViewById<Button>(R.id.save_button1)
-        saveButton.setOnClickListener {
+        view.findViewById<Button>(R.id.save_button1).setOnClickListener {
             val categoryName = view.findViewById<TextInputEditText>(R.id.catNameInput)?.text.toString().trim()
             if (categoryName.isEmpty()) {
                 Toast.makeText(requireContext(), "Please enter a category name", Toast.LENGTH_SHORT).show()
@@ -74,13 +69,7 @@ class AddNewCategoryFragment : Fragment() {
             }
 
             val userId = currentUser.uid
-            val databaseRef = FirebaseDatabase.getInstance().getReference("user_categories").child(userId)
-            val newCategoryId = databaseRef.push().key
-
-            if (newCategoryId == null) {
-                Toast.makeText(requireContext(), "Error generating category ID", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+            val newCategoryId = UUID.randomUUID().toString()
 
             val newCategory = UserCategory(
                 categoryId = newCategoryId,
@@ -88,17 +77,18 @@ class AddNewCategoryFragment : Fragment() {
                 iconResId = selectedIconRes
             )
 
-            databaseRef.child(newCategoryId).setValue(newCategory)
+            db.collection("user_categories")
+                .document(userId)
+                .collection("categories")
+                .document(newCategoryId)
+                .set(newCategory)
                 .addOnSuccessListener {
                     Toast.makeText(requireContext(), "Category saved!", Toast.LENGTH_SHORT).show()
-                    if (parentFragmentManager.backStackEntryCount > 0) {
-                        parentFragmentManager.popBackStack()
-                    } else {
-                        Log.w("AddCategoryFragment", "Back stack empty, cannot pop")
-                    }
+                    parentFragmentManager.popBackStack()
                 }
                 .addOnFailureListener { e ->
                     Toast.makeText(requireContext(), "Error saving category: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("AddNewCategoryFragment", "Firestore error", e)
                 }
         }
     }

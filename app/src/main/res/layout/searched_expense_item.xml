@@ -91,12 +91,13 @@
         android:layout_height="15dp"/>
 
     <LinearLayout
-        android:id="@+id/attatchedRecieptBox"
+        android:id="@+id/attachedReceiptBox"
         android:layout_width="250dp"
         android:layout_height="60dp"
         android:layout_gravity="center"
         android:background="@drawable/attached_receipt_button"
         android:orientation="vertical"
+        android:foreground="?attr/selectableItemBackground"
         android:clickable="true"
         android:focusable="true">
 
@@ -110,6 +111,8 @@
             android:layout_height="48dp"
             android:layout_gravity="center"
             android:gravity="center_vertical"
+            android:clickable="false"
+            android:focusable="false"
             android:paddingStart="8dp"
             android:paddingEnd="8dp">
 
@@ -118,6 +121,8 @@
                 android:layout_width="10dp"
                 android:layout_height="22dp"
                 android:layout_gravity="center"
+                android:clickable="false"
+                android:focusable="false"
                 android:background="@drawable/paperclip_icon_blue"
                 android:orientation="vertical" />
 
@@ -130,6 +135,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center|end"
+                android:clickable="false"
+                android:focusable="false"
                 android:fontFamily="@font/fredoka_medium"
                 android:text="Attached Receipt"
                 android:textColor="#0057A5"

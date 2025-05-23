@@ -21,10 +21,14 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 
 class SelectCategoryFragment : Fragment() {
     private lateinit var adapter: CategoryAdapter
     private val categoryList = mutableListOf<Category>()
+    private val firestore = FirebaseFirestore.getInstance()
+    private var categoryListener: ListenerRegistration? = null
     private val viewModel: SharedCategoryViewModel by activityViewModels()
 
     private lateinit var icons: List<CardView>
@@ -124,25 +128,22 @@ class SelectCategoryFragment : Fragment() {
 
         val userId = FirebaseAuth.getInstance().currentUser?.uid
         if (userId != null) {
-            val databaseRef =
-                FirebaseDatabase.getInstance().getReference("user_categories").child(userId)
+            categoryListener = firestore.collection("user_categories")
+                .document(userId)
+                .collection("categories")
+                .addSnapshotListener { snapshots, e ->
+                    if (e != null) {
+                        // Handle error (optional)
+                        return@addSnapshotListener
+                    }
 
-            databaseRef.addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
                     categoryList.clear()
-                    for (child in snapshot.children) {
-                        val category = child.getValue(Category::class.java)
-                        if (category != null) {
-                            categoryList.add(category)
-                        }
+                    snapshots?.forEach { doc ->
+                        val category = doc.toObject(Category::class.java)
+                        categoryList.add(category)
                     }
                     adapter.notifyDataSetChanged()
                 }
-
-                override fun onCancelled(error: DatabaseError) {
-                    // Handle errors if you want, e.g. Toast
-                }
-            })
         }
     }
 
@@ -164,5 +165,10 @@ class SelectCategoryFragment : Fragment() {
     override fun onStop() {
         super.onStop()
         (activity as? MainActivity)?.showNavigation(true)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        categoryListener?.remove()
     }
 }

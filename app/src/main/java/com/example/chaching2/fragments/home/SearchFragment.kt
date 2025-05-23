@@ -22,6 +22,9 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import java.text.SimpleDateFormat
 import java.util.*
+import android.os.Handler
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 
 class SearchFragment : Fragment() {
 
@@ -172,38 +175,37 @@ class SearchFragment : Fragment() {
 
     private fun fetchCategoryTotals(startMillis: Long, endMillis: Long) {
         loadingAnimation.visibility = View.VISIBLE
-        val ref = FirebaseDatabase.getInstance().getReference("transactions").child(userId)
 
-        ref.orderByChild("date")
-            .startAt(startMillis.toDouble())
-            .endAt(endMillis.toDouble())
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    loadingAnimation.visibility = View.GONE
+        val db = FirebaseFirestore.getInstance()
+        db.collection("transactions")
+            .document(userId)
+            .collection("user_transactions")
+            .whereGreaterThanOrEqualTo("date", startMillis)
+            .whereLessThanOrEqualTo("date", endMillis)
+            .get()
+            .addOnSuccessListener { documents ->
+                loadingAnimation.visibility = View.GONE
+                val categoryTotals = mutableMapOf<String, Double>()
 
-                    val categoryTotals = mutableMapOf<String, Double>()
-
-                    for (child in snapshot.children) {
-                        val txn = child.getValue(Transaction::class.java)
-                        if (txn != null && txn.type == "Expense") {
-                            val category = txn.categoryName ?: "Unknown"
-                            val amount = txn.amount ?: 0.0
-                            categoryTotals[category] = categoryTotals.getOrDefault(category, 0.0) + amount
-                        }
-                    }
-
-                    if (categoryTotals.isNotEmpty()) {
-                        showCategoryTotalsDialog(categoryTotals)
-                    } else {
-                        Toast.makeText(requireContext(), "No transactions found", Toast.LENGTH_SHORT).show()
+                for (doc in documents) {
+                    val txn = doc.toObject(Transaction::class.java)
+                    if (txn.type == "Expense") {
+                        val category = txn.categoryName ?: "Unknown"
+                        val amount = txn.amount ?: 0.0
+                        categoryTotals[category] = categoryTotals.getOrDefault(category, 0.0) + amount
                     }
                 }
 
-                override fun onCancelled(error: DatabaseError) {
-                    loadingAnimation.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Error: ${error.message}", Toast.LENGTH_SHORT).show()
+                if (categoryTotals.isNotEmpty()) {
+                    showCategoryTotalsDialog(categoryTotals)
+                } else {
+                    Toast.makeText(requireContext(), "No transactions found", Toast.LENGTH_SHORT).show()
                 }
-            })
+            }
+            .addOnFailureListener { error ->
+                loadingAnimation.visibility = View.GONE
+                Toast.makeText(requireContext(), "Error: ${error.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
     private fun showCategoryTotalsDialog(categoryTotals: Map<String, Double>) {
@@ -230,68 +232,65 @@ class SearchFragment : Fragment() {
     }
 
     private fun queryTransactionsFromFirebase(category: String?, startMillis: Long, endMillis: Long) {
-        loadingAnimation.visibility = View.VISIBLE  // Show animation
+        loadingAnimation.visibility = View.VISIBLE
 
-        val dbRef = FirebaseDatabase.getInstance().getReference("transactions").child(userId)
-
-        dbRef.orderByChild("date")
-            .startAt(startMillis.toDouble())
-            .endAt(endMillis.toDouble())
-            .addListenerForSingleValueEvent(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    val transactionList = mutableListOf<Transaction>()
-
-                    for (child in snapshot.children) {
-                        val transaction = child.getValue(Transaction::class.java)
-                        if (
-                            transaction != null &&
-                            // no need to check userId here because we are already under user's node
-                            (category == null || transaction.categoryName.equals(category, ignoreCase = true))
-                        ) {
-                            transactionList.add(transaction)
-                        }
-                    }
-
-                    loadingAnimation.visibility = View.GONE
-
-                    if (transactionList.isNotEmpty()) {
-                        resultsTextView.visibility = View.GONE
-                        recyclerView.adapter = TransactionAdapter(transactionList, userCategoryIconMap)
-                    } else {
-                        resultsTextView.visibility = View.VISIBLE
-                        resultsTextView.text = "No results found :("
-                        recyclerView.adapter = TransactionAdapter(emptyList(), userCategoryIconMap)
+        val db = FirebaseFirestore.getInstance()
+        db.collection("transactions")
+            .document(userId)
+            .collection("user_transactions")
+            .whereGreaterThanOrEqualTo("date", startMillis)
+            .whereLessThanOrEqualTo("date", endMillis)
+            .get()
+            .addOnSuccessListener { documents ->
+                val transactionList = mutableListOf<Transaction>()
+                for (doc in documents) {
+                    val transaction = doc.toObject(Transaction::class.java)
+                    if (category == null || transaction.categoryName.equals(category, ignoreCase = true)) {
+                        transactionList.add(transaction)
                     }
                 }
 
-                override fun onCancelled(error: DatabaseError) {
-                    loadingAnimation.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Error: ${error.message}", Toast.LENGTH_SHORT).show()
-                    Log.e("SearchFragment", "Firebase query cancelled: ${error.message}")
+                loadingAnimation.visibility = View.GONE
+
+                if (transactionList.isNotEmpty()) {
+                    resultsTextView.visibility = View.GONE
+                    recyclerView.adapter = TransactionAdapter(transactionList, userCategoryIconMap)
+                } else {
+                    resultsTextView.visibility = View.VISIBLE
+                    resultsTextView.text = "No results found :("
+                    recyclerView.adapter = TransactionAdapter(emptyList(), userCategoryIconMap)
                 }
-            })
+            }
+            .addOnFailureListener { error ->
+                loadingAnimation.visibility = View.GONE
+                Toast.makeText(requireContext(), "Error: ${error.message}", Toast.LENGTH_SHORT).show()
+                Log.e("SearchFragment", "Firestore query failed: ${error.message}")
+            }
     }
 
     private fun loadUserAddedCategories(onComplete: () -> Unit) {
-        val ref = FirebaseDatabase.getInstance().getReference("user_categories").child(userId.toString())
-        ref.addListenerForSingleValueEvent(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("user_categories")
+            .document(userId)
+            .collection("categories")
+            .get()
+            .addOnSuccessListener { documents ->
                 userAddedCategories.clear()
                 userCategoryIconMap.clear()
-                for (catSnapshot in snapshot.children) {
-                    val category = catSnapshot.getValue(UserCategory::class.java)
-                    if (category != null && category.categoryName != null) {
+
+                for (document in documents) {
+                    val category = document.toObject(UserCategory::class.java)
+                    if (!category.categoryName.isNullOrEmpty()) {
                         userAddedCategories.add(category.categoryName!!)
                         userCategoryIconMap[category.categoryName!!] = category.iconResId
                     }
                 }
-                onComplete()
-            }
 
-            override fun onCancelled(error: DatabaseError) {
                 onComplete()
-                Toast.makeText(requireContext(), "Failed to load user categories: ${error.message}", Toast.LENGTH_SHORT).show()
             }
-        })
+            .addOnFailureListener {
+                onComplete()
+                Toast.makeText(requireContext(), "Failed to load user categories", Toast.LENGTH_SHORT).show()
+            }
     }
 }

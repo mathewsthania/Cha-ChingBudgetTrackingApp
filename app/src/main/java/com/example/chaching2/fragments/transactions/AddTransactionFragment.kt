@@ -16,24 +16,20 @@ import android.widget.*
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
-import androidx.lifecycle.lifecycleScope
 import com.google.firebase.storage.FirebaseStorage
 import com.example.chaching2.R
 import com.example.chaching2.activities.MainActivity
 import com.example.chaching2.activities.NavBarTabs
-import com.example.chaching2.data.AppDatabase
 import com.example.chaching2.data.model.Transaction
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.FirebaseDatabase
-import kotlinx.coroutines.launch
 import java.io.File
+import android.util.Base64
 import java.text.SimpleDateFormat
 import java.util.*
-import com.bumptech.glide.Glide
-import android.os.Handler
-import android.os.Looper
 import androidx.core.os.bundleOf
+import com.google.firebase.firestore.FirebaseFirestore
+
 
 class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileListener {
 
@@ -41,7 +37,7 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
     private lateinit var textViewFileName: TextView
     private lateinit var cameraImageUri: Uri
     private var transactionType: String = "Expense"
-    private lateinit var db: AppDatabase
+
     private var categoryIconResId: Int? = null
     private var fileUri: Uri? = null
     private var selectedCategoryName: String? = null
@@ -96,7 +92,6 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        db = AppDatabase.getDatabase(requireContext())
         val backButton = view.findViewById<ImageView>(R.id.backbutton_transaction)
         val chooseDate = view.findViewById<ImageButton>(R.id.calendar_icon)
         val dateChosen = view.findViewById<TextView>(R.id.date)
@@ -171,7 +166,6 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         }
 
         addButton.setOnClickListener {
-            addButton.isEnabled = false
 
             val uid = FirebaseAuth.getInstance().currentUser?.uid
             if (uid == null) {
@@ -201,6 +195,8 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                 Toast.makeText(requireContext(), "Please select a category.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+
+            addButton.isEnabled = false
 
             // If exception handling is passed
             val format = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
@@ -244,20 +240,14 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                     return@setOnClickListener
                 }
 
-                val storageRef = FirebaseStorage.getInstance().reference
-                    .child("receipts/${UUID.randomUUID()}")
-
-                storageRef.putFile(fileUri!!)
-                    .addOnSuccessListener {
-                        storageRef.downloadUrl.addOnSuccessListener { uri ->
-                            val transaction = baseTransaction.copy(receiptImage = uri.toString())
-                            saveToFirebaseDatabase(transaction)
-                            insertToLocalDB(transaction)
-                        }
-                    }
-                    .addOnFailureListener {
-                        Toast.makeText(requireContext(), "Failed to upload file.", Toast.LENGTH_SHORT).show()
-                    }
+                val base64Image = uriToBase64(fileUri!!)
+                if (base64Image != null) {
+                    val transaction = baseTransaction.copy(receiptImage = base64Image)
+                    saveToFirebaseDatabase(uid, transaction)
+                } else {
+                    Toast.makeText(requireContext(), "Failed to convert image.", Toast.LENGTH_SHORT).show()
+                    addButton.isEnabled = true
+                }
             } else {
                 saveToFirebaseDatabase(uid, baseTransaction)
             }
@@ -265,17 +255,14 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         }
     }
 
-    private fun insertToLocalDB(transaction: Transaction) {
-        lifecycleScope.launch {
-            db.transactionDAO().insertTransaction(transaction)
-            Toast.makeText(requireContext(), "Transaction Saved!", Toast.LENGTH_SHORT).show()
-            goToHome()
-        }
-    }
-
     private fun saveToFirebaseDatabase(uid: String, transaction: Transaction) {
-        val ref = FirebaseDatabase.getInstance().getReference("transactions").child(uid).push()
-        ref.setValue(transaction)
+        val db = FirebaseFirestore.getInstance()
+        val docRef = db.collection("transactions")
+            .document(uid)
+            .collection("user_transactions")
+            .document() // Auto-generates a unique ID
+
+        docRef.set(transaction)
             .addOnSuccessListener {
                 Toast.makeText(requireContext(), "Transaction Saved!", Toast.LENGTH_SHORT).show()
                 parentFragmentManager.setFragmentResult("transaction_added", bundleOf("showConfetti" to true))
@@ -359,7 +346,19 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         activity.setUpNavigation()
         activity.setSelectedTab(NavBarTabs.HOME)
     }
-    
+
+    private fun uriToBase64(uri: Uri): String? {
+        return try {
+            val inputStream = requireContext().contentResolver.openInputStream(uri)
+            val bytes = inputStream?.readBytes()
+            inputStream?.close()
+            if (bytes != null) Base64.encodeToString(bytes, Base64.NO_WRAP) else null
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
     private fun getRealPathFromUri(context: Context, uri: Uri): String? {
         val inputStream = context.contentResolver.openInputStream(uri) ?: return null
         val fileName = getFileNameFromUri(context, uri)
