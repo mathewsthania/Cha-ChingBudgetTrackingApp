@@ -143,6 +143,7 @@
 
         <Button
             android:id="@+id/income_button"
+            android:foreground="?attr/selectableItemBackground"
             android:layout_width="140dp"
             android:layout_height="60dp"
             android:backgroundTint="@color/greybuttoncolor"
@@ -161,6 +162,7 @@
             android:id="@+id/expense_button"
             android:layout_width="140dp"
             android:layout_height="60dp"
+            android:foreground="?attr/selectableItemBackground"
             android:backgroundTint="@color/bluebackgroundcolour"
             android:fontFamily="@font/fredoka_medium"
             android:text="Expense"
@@ -229,6 +231,7 @@
                         android:id="@+id/amountInput"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:foreground="?attr/selectableItemBackground"
                         android:hint="1400.00"
                         android:fontFamily="@font/fredoka"
                         android:layout_weight="1"
@@ -262,6 +265,7 @@
 
                 <LinearLayout
                     android:layout_width="267dp"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_height="match_parent"
                     android:layout_gravity="center_horizontal"
                     android:orientation="horizontal">
@@ -316,6 +320,7 @@
                 <LinearLayout
                     android:layout_width="267dp"
                     android:layout_height="match_parent"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_gravity="center_horizontal"
                     android:orientation="horizontal">
 
@@ -334,6 +339,7 @@
                         android:id="@+id/dropdown_menu_icon"
                         android:layout_width="30dp"
                         android:layout_height="25dp"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_gravity="center"
                         android:paddingTop="10dp"
                         android:background="@null"
@@ -373,6 +379,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/note"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
@@ -391,6 +398,7 @@
                 android:id="@+id/add_button"
                 android:layout_width="155dp"
                 android:layout_height="62dp"
+                android:foreground="?attr/selectableItemBackground"
                 android:layout_gravity="center_horizontal"
                 android:backgroundTint="@color/greybuttoncolor"
                 android:text="Add"

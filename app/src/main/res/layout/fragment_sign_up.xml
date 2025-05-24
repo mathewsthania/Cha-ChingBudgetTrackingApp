@@ -23,12 +23,14 @@
             android:paddingTop="28dp"
             android:gravity="center_horizontal">
 
+            <!-- ENTIRE SIGN UP LAYOUT -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:orientation="vertical" >
 
+                <!-- SIGN UP HEADER -->
                 <TextView
                     android:id="@+id/signUp_Header"
                     android:layout_width="320dp"
@@ -71,6 +73,7 @@
                     <!-- INPUT TEXT FOR NAME -->
                     <EditText
                         android:id="@+id/name"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:background="@android:color/transparent"
@@ -115,6 +118,7 @@
                     <!-- INPUT TEXT FOR SURNAME -->
                     <EditText
                         android:id="@+id/surname"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:gravity="center_vertical"
@@ -160,6 +164,7 @@
                     <!-- INPUT TEXT FOR EMAIL -->
                     <EditText
                         android:id="@+id/email"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:gravity="center_vertical"
@@ -201,6 +206,7 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
+                    <!-- USER ICON IMAGE-->
                     <ImageView
                         android:id="@+id/user_Icon"
                         android:layout_width="26dp"
@@ -212,6 +218,7 @@
                     <!-- INPUT TEXT FOR USERNAME -->
                     <EditText
                         android:id="@+id/username"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:gravity="center_vertical"
@@ -264,17 +271,32 @@
                     <!-- INPUT TEXT FOR PASSWORD -->
                     <EditText
                         android:id="@+id/password"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:hint="***************"
-                        android:paddingLeft="20dp"
                         android:fontFamily="@font/fredoka"
-                        android:inputType="text"
-                        android:paddingTop="15dp"
-                        android:paddingBottom="5dp"
+                        android:inputType="textPassword"
+                        android:paddingTop="10dp"
+                        android:paddingBottom="10dp"
+                        android:paddingLeft="20dp"
                         android:background="@android:color/transparent"
                         android:drawableTint="#E4E4E4" />
+
+                    <!-- TOGGLE PASSWORD - SHOW/HIDE -->
+                    <TextView
+                        android:id="@+id/togglePasswordText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Show"
+                        android:textColor="@color/greybuttontextcolor"
+                        android:paddingEnd="16dp"
+                        android:textSize="14sp"
+                        android:fontFamily="@font/fredoka_semibold"
+                        android:clickable="true"
+                        android:focusable="true" />
                 </LinearLayout>
 
                 <!-- SPACE BETWEEN PASSWORD FIELD AND SIGN UP BUTTON -->
@@ -285,6 +307,7 @@
                 <!-- Sign Up Button/field -->
                 <LinearLayout
                     android:id="@+id/signUp_Button"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_width="220dp"
                     android:layout_height="52dp"
                     android:background="@drawable/signupin_button"
@@ -310,9 +333,9 @@
     </androidx.core.widget.NestedScrollView>
 
     <!-- Hanging UI elements (icons outside scroll view, fixed on screen) -->
-
+    <!-- HANGING SHOPPING CART IMAGE -->
     <ImageView
-        android:id="@+id/imageView4"
+        android:id="@+id/shoppingCart_Circle"
         android:layout_width="101dp"
         android:layout_height="187dp"
         android:layout_marginTop="0dp"
@@ -320,6 +343,7 @@
         android:src="@drawable/hanging_circle_shopping_cart"
         android:layout_gravity="top|end" />
 
+    <!-- HANGING HOME MONEY BAG IMAGE -->
     <ImageView
         android:id="@+id/moneyBag_Circle"
         android:layout_width="128dp"
@@ -328,6 +352,7 @@
         android:src="@drawable/hanging_circle_moneybag"
         android:layout_gravity="top|center" />
 
+    <!-- BACK BUTTON IMAGE -->
     <ImageView
         android:id="@+id/backButtonSignIn"
         android:clickable="true"
@@ -339,6 +364,7 @@
         android:src="@drawable/arrow_circle_white_left"
         android:layout_gravity="top|start" />
 
+    <!-- HANGING HOME CIRCLE IMAGE -->
     <ImageView
         android:id="@+id/home_Circle"
         android:layout_width="98dp"

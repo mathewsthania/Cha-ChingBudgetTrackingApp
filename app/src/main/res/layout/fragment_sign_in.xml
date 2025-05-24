@@ -65,8 +65,6 @@
                 android:layout_marginStart="22dp"
                 android:src="@drawable/navigation_bar_profile_icon_black" />
 
-
-
             <!-- INPUT TEXT FOR USERNAME -->
             <EditText
                 android:id="@+id/username_Input"
@@ -74,6 +72,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:hint="johndoe"
+                android:foreground="?attr/selectableItemBackground"
                 android:background="@android:color/transparent"
                 android:fontFamily="@font/fredoka"
                 android:inputType="text"
@@ -129,6 +128,8 @@
                     android:id="@+id/password_Input"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
                     android:hint="**********"
                     android:background="@android:color/transparent"
@@ -138,11 +139,25 @@
                     android:paddingLeft="20dp"
                     android:paddingBottom="10dp"
                     android:drawableTint="#E4E4E4" />
+
+                <!-- TOGGLE PASSWORD - SHOW/HIDE -->
+                <TextView
+                    android:id="@+id/togglePasswordText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show"
+                    android:textColor="@color/greybuttontextcolor"
+                    android:paddingEnd="16dp"
+                    android:textSize="14sp"
+                    android:fontFamily="@font/fredoka_semibold"
+                    android:clickable="true"
+                    android:focusable="true" />
             </LinearLayout>
 
             <!-- Forgot Password Button/field-->
             <Button
                 android:id="@+id/forgotPassword_Button"
+                android:foreground="?attr/selectableItemBackground"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start"
@@ -165,6 +180,7 @@
             android:id="@+id/logInButton"
             android:clickable="true"
             android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:layout_width="220dp"
             android:layout_height="52dp"
             android:background="@drawable/signupin_button"
@@ -183,8 +199,10 @@
                 android:textSize="20sp" />
         </LinearLayout>
 
+        <!-- LINK TO SIGN UP PAGE  -->
         <Button
             android:id="@+id/signUpLink_Button"
+            android:foreground="?attr/selectableItemBackground"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

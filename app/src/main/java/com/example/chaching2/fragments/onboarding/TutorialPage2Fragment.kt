@@ -1,6 +1,5 @@
 package com.example.chaching2.fragments.onboarding
 
-
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -12,6 +11,8 @@ import com.example.chaching2.R
 import com.example.chaching2.activities.MainActivity
 import com.example.chaching2.activities.NavBarTabs
 
+/** Onboarding pages -> Welcomes user to the app and explains a bit about the app */
+
 class TutorialPage2Fragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -19,9 +20,10 @@ class TutorialPage2Fragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_tutorial_page2, container, false)
 
-        val btnNext1 = view.findViewById<LinearLayout>(R.id.nextButton2)
+        val btnNext = view.findViewById<LinearLayout>(R.id.nextButton2)
 
-        btnNext1.setOnClickListener {
+        // button allows user to go to the next onboarding page
+        btnNext.setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, TutorialPage3Fragment())
                 .addToBackStack(null)
@@ -29,6 +31,7 @@ class TutorialPage2Fragment : Fragment() {
         }
         val skipButton = view.findViewById<TextView>(R.id.skipButton2)
 
+        // skip button allows user to go straight to the home page -> skipping all other onboarding pages
         skipButton.setOnClickListener {
             goToHome()
         }
@@ -36,6 +39,7 @@ class TutorialPage2Fragment : Fragment() {
         return view
     }
 
+    // method that redirects the user to the Home page
     private fun goToHome() {
         val activity = requireActivity() as MainActivity
         activity.setUpNavigation()

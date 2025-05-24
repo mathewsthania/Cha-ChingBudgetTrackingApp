@@ -102,6 +102,7 @@
                 android:clickable="true"
                 android:focusable="true">
 
+                <!-- SKIP TEXT -->
                 <TextView
                     android:id="@+id/skipButton3"
                     android:layout_width="wrap_content"

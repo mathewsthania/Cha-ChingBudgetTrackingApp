@@ -45,6 +45,8 @@ class LogoutDialogFragment : DialogFragment() {
             requireActivity().supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, SignInFragment())
                 .commit()
+
+            dismiss()
         }
 
         // Handle Cancel Button Click

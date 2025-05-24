@@ -8,7 +8,7 @@
     <LinearLayout
         android:id="@+id/dialogContainer"
         android:layout_width="match_parent"
-        android:layout_height="243dp"
+        android:layout_height="220dp"
         android:background="@drawable/lightblue_background"
         android:elevation="4dp"
         android:orientation="vertical"
@@ -17,7 +17,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="226dp"
+            android:layout_height="200dp"
             android:layout_gravity="center"
             android:layout_marginHorizontal="10dp"
             android:background="@drawable/white_background"
@@ -27,28 +27,8 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:orientation="horizontal">
-
-                <Space
-                    android:layout_width="19dp"
-                    android:layout_height="match_parent" />
-
-                <LinearLayout
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/calendar_close_button_background_red" >
-
-                    <ImageView
-                        android:id="@+id/imageView4"
-                        android:layout_width="32dp"
-                        android:layout_height="19dp"
-                        android:layout_gravity="center"
-                        app:srcCompat="@drawable/exit_icon_white" />
-                </LinearLayout>
-
-                <Space
-                    android:layout_width="82dp"
-                    android:layout_height="match_parent" />
 
                 <TextView
                     android:id="@+id/textView13"
@@ -58,23 +38,6 @@
                     android:text="Log Out"
                     android:textColor="#707070"
                     android:textSize="20sp" />
-
-                <Space
-                    android:layout_width="53dp"
-                    android:layout_height="match_parent" />
-
-                <LinearLayout
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/calendar_button_background_green" >
-
-                    <ImageView
-                        android:id="@+id/imageView36"
-                        android:layout_width="match_parent"
-                        android:layout_height="19dp"
-                        android:layout_gravity="center"
-                        app:srcCompat="@drawable/tick_icon_white" />
-                </LinearLayout>
 
             </LinearLayout>
 
@@ -97,7 +60,7 @@
 
             <LinearLayout
                 android:layout_width="322dp"
-                android:layout_height="match_parent"
+                android:layout_height="50dp"
                 android:orientation="horizontal">
 
                 <Button

@@ -18,6 +18,7 @@ import com.example.chaching2.data.model.Transaction
 import java.text.SimpleDateFormat
 import java.util.*
 import android.util.Base64
+import androidx.core.content.ContentProviderCompat.requireContext
 
 class SearchedExpensesAdapter(
     private val context: Context,
@@ -29,6 +30,7 @@ class SearchedExpensesAdapter(
         val categoryText: TextView = itemView.findViewById(R.id.expenseCategoryName)
         val dateText: TextView = itemView.findViewById(R.id.expenseDate)
 
+        val attachedImage = itemView.findViewById<LinearLayout>(R.id.attachedReceiptBox)
         val receiptImageView: LinearLayout = itemView.findViewById(R.id.attachedReceiptBox)
 
     }
@@ -43,22 +45,24 @@ class SearchedExpensesAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val transaction = transactions[position]
 
-        holder.itemView.setOnClickListener {
-            Log.d("Adapter", "Item clicked at position $position")
-            Toast.makeText(context, "Item clicked at position $position", Toast.LENGTH_SHORT).show()
+        holder.attachedImage.setOnClickListener {
+            Toast.makeText(context, "Clicked!", Toast.LENGTH_SHORT).show()
         }
 
-        holder.receiptImageView.setOnClickListener {
+        /*holder.receiptImageView.setOnClickListener {
             Log.d("Adapter", "Receipt box clicked at position $position")
+            val base64 = transaction.receiptImage
+            Log.d("Adapter", "Base64 string: $base64")
             Toast.makeText(context, "Clicked receipt at position $position", Toast.LENGTH_SHORT).show()
 
-            val receiptUrl = transaction.receiptImage
-            if (receiptUrl.isNullOrEmpty()) {
+            if (base64.isNullOrEmpty()) {
+                Log.d("Adapter", "No image found")
                 Toast.makeText(context, "No image attached.", Toast.LENGTH_SHORT).show()
             } else {
-                showReceiptImageDialog(receiptUrl, holder.itemView.context)
+                Log.d("Adapter", "Opening image dialog")
+                showReceiptImageDialog(base64, holder.itemView.context)
             }
-        }
+        }*/
 
         // Format the amount
         holder.amountText.text = "R${transaction.amount}"

@@ -1,6 +1,7 @@
 package com.example.chaching2.activities
 
 import android.os.Bundle
+import android.util.Log
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -14,7 +15,12 @@ import com.example.chaching2.fragments.authentication.WelcomePageFragment
 import com.example.chaching2.fragments.home.HomeFragment
 import com.example.chaching2.fragments.profile.ProfileFragment
 import com.example.chaching2.fragments.rewards.RewardsFragment
+import com.google.firebase.firestore.FirebaseFirestore
 
+/** The MainActivity is the central and the only activity in the app.
+ * It hosts all the fragments.
+ * It also contains methods that detemerine whether to display onboarding, signin or homescreen based on the users state.
+ */
 
 class MainActivity : AppCompatActivity() {
 
@@ -22,27 +28,33 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        /*FirebaseApp.initializeApp(this)
+        // method used to clear local firestore cache
+        /* FirebaseFirestore.getInstance().clearPersistence()
+            .addOnSuccessListener {
+                Log.d("Firestore", "Local persistence cache cleared")
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Failed to clear cache", e)
+            } */
 
-        val firebaseAppCheck = FirebaseAppCheck.getInstance()
-        firebaseAppCheck.installAppCheckProviderFactory(
-            DebugAppCheckProviderFactory.getInstance()
-        )*/
-
-
+        // loads shared preferences to determine the users state
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
-        val isFirstTime = prefs.getBoolean("is_first_time", true)
-        val isLoggedIn = prefs.getBoolean("is_logged_in", false)
+        val isFirstTime = prefs.getBoolean("is_first_time", true) // if user is a first-time user
+        val isLoggedIn = prefs.getBoolean("is_logged_in", false) // if user is logged in
 
+        // this if else, decides which fragment to show based on the users state
         if (isFirstTime) {
+            // shows welcome page for first time users
             supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, WelcomePageFragment())
                 .commit()
         } else if (isLoggedIn) {
+            // if user is just logging in, it shows the home page + the navigation bar
             setUpNavigation()
             setSelectedTab(NavBarTabs.HOME)
             showNavigation(show = true)
         } else {
+            // if the user is not logged in, it will show the sign-in Page
             supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, SignInFragment())
                 .commit()
@@ -50,34 +62,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // method that controls the visibility of the bottom navigation bar
     fun showNavigation(show: Boolean) {
         val nav = findViewById<LinearLayout>(R.id.customBottomNav)
         nav.visibility = if (show) View.VISIBLE else View.GONE
     }
 
+    // method that sets up the bottom navigation bar and clicks
     fun setUpNavigation() {
         val nav = findViewById<LinearLayout>(R.id.customBottomNav)
         nav.visibility = View.VISIBLE
 
+        // if user clicks home icon -> redirected to the home page
         findViewById<LinearLayout>(R.id.nav_home).setOnClickListener {
             setSelectedTab(NavBarTabs.HOME)
         }
 
+        // if user clicks overview icon -> redirected to the overview page
         findViewById<LinearLayout>(R.id.nav_overview).setOnClickListener {
             setSelectedTab(NavBarTabs.OVERVIEW)
         }
 
+        // if user clicks rewards icon -> redirected to the rewards page
         findViewById<LinearLayout>(R.id.nav_rewards).setOnClickListener {
             setSelectedTab(NavBarTabs.REWARDS)
         }
 
+        // if user clicks profile icon -> redirected to the profile page
         findViewById<LinearLayout>(R.id.nav_profile).setOnClickListener {
             setSelectedTab(NavBarTabs.PROFILE)
         }
 
-        setSelectedTab(NavBarTabs.HOME)
+        setSelectedTab(NavBarTabs.HOME) // setting the home page as the default page
     }
 
+    // method that handles fragment switching and setting up the pages based on the selected tab
     fun setSelectedTab(tab: NavBarTabs) {
         resetNavItem(
             R.id.icon_home,
@@ -104,6 +123,7 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_profile
         )
 
+        // highlights the selected tab that is selected
         when (tab) {
             NavBarTabs.HOME -> {
                 setSelectedNavItem(
@@ -167,12 +187,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // method that resets navigation item to unselected
     private fun resetNavItem(iconId: Int, iconRes: Int, textId: Int, containerId: Int) {
         findViewById<ImageView>(iconId).setImageResource(iconRes)
-        findViewById<TextView>(textId).visibility = View.GONE
-        findViewById<LinearLayout>(containerId).background = null
+        findViewById<TextView>(textId).visibility = View.GONE // hides navigation text
+        findViewById<LinearLayout>(containerId).background = null // removes background bubble
     }
 
+    // method that highlights the navigation item, with the specific text and background
     private fun setSelectedNavItem(
         iconId: Int, iconRes: Int,
         textId: Int, containerId: Int,
@@ -185,4 +207,5 @@ class MainActivity : AppCompatActivity() {
         findViewById<LinearLayout>(containerId).background =
             ContextCompat.getDrawable(this, backgroundRes)
     }
+
 }
