@@ -29,6 +29,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import androidx.core.os.bundleOf
 import com.google.firebase.firestore.FirebaseFirestore
+import java.io.InputStream
 
 
 class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileListener {
@@ -51,6 +52,11 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
                 textViewFileName.text = fileName
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        fileUri?.let { outState.putString("fileUri", it.toString()) }
     }
 
     private val takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
@@ -128,6 +134,17 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
             }.show(parentFragmentManager, "CalendarDialog")
         }
 
+        if (savedInstanceState != null) {
+            val uriString = savedInstanceState.getString("fileUri")
+            fileUri = if (uriString != null) Uri.parse(uriString) else null
+
+            // Restore UI related to fileUri
+            fileUri?.let {
+                val fileName = getFileNameFromUri(requireContext(), it)
+                textViewFileName.text = fileName
+            }
+        }
+
         textViewFileName.setOnClickListener {
             AttachFileDialogFragment(this).show(parentFragmentManager, "AttachFileDialogFragment")
         }
@@ -146,6 +163,12 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
 
         chooseCategory.setOnClickListener {
             val fragment = SelectCategoryFragment()
+
+            val bundle = Bundle().apply {
+                putString("fileUri", fileUri?.toString())
+            }
+            fragment.arguments = bundle
+
             requireActivity().supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(null)
@@ -221,37 +244,26 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
             )
 
             if (fileUri != null) {
-
-                // Save image locally and get file path
-                val localFilePath = saveImageLocally(fileUri!!)
-                if (localFilePath != null) {
-                    val transaction = baseTransaction.copy(receiptImage = localFilePath)
-                    saveToFirebaseDatabase(uid, transaction)
-                } else {
-                    Toast.makeText(requireContext(), "Failed to save image locally", Toast.LENGTH_SHORT).show()
-                    addButton.isEnabled = true
-                }
-                
-                // My Code to Resolve the issue of the transactions failing to add because of the attached image (DONT REMOVE)
+                // Try to convert Uri to base64 and save with image
                 try {
-                    requireContext().contentResolver.openInputStream(fileUri!!)?.close()
+                    requireContext().contentResolver.openInputStream(fileUri!!)?.use { inputStream ->
+                        val base64Image = uriToBase64(inputStream)
+                        if (base64Image != null) {
+                            val transaction = baseTransaction.copy(receiptImage = base64Image)
+                            saveToFirebaseDatabase(uid, transaction)
+                        } else {
+                            Toast.makeText(requireContext(), "Failed to convert image.", Toast.LENGTH_SHORT).show()
+                            addButton.isEnabled = true
+                        }
+                    }
                 } catch (e: Exception) {
+                    e.printStackTrace()
                     Toast.makeText(requireContext(), "Selected file is invalid or missing.", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-
-                val base64Image = uriToBase64(fileUri!!)
-                if (base64Image != null) {
-                    val transaction = baseTransaction.copy(receiptImage = base64Image)
-                    saveToFirebaseDatabase(uid, transaction)
-                } else {
-                    Toast.makeText(requireContext(), "Failed to convert image.", Toast.LENGTH_SHORT).show()
                     addButton.isEnabled = true
                 }
             } else {
                 saveToFirebaseDatabase(uid, baseTransaction)
             }
-
         }
     }
 
@@ -271,6 +283,16 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
             .addOnFailureListener { error ->
                 Toast.makeText(requireContext(), "Failed to save transaction: ${error.message}", Toast.LENGTH_LONG).show()
             }
+    }
+
+    fun uriToBase64(inputStream: InputStream): String? {
+        return try {
+            val bytes = inputStream.readBytes()
+            Base64.encodeToString(bytes, Base64.DEFAULT)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
     }
 
     private fun saveImageLocally(uri: Uri): String? {

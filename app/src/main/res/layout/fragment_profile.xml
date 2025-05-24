@@ -286,6 +286,7 @@
                         android:id="@+id/currency"
                         android:layout_width="87dp"
                         android:layout_height="48dp"
+                        android:foreground="?attr/selectableItemBackground"
                         android:layout_gravity="center"
                         android:layout_marginTop="10dp"
                         android:clickable="true"

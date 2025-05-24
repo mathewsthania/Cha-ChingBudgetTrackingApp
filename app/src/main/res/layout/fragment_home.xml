@@ -95,6 +95,7 @@
                     android:layout_height="45dp"
                     android:background="@drawable/search_bar_background"
                     android:orientation="horizontal"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
                     android:clickable="true"
                     android:focusable="true">
@@ -224,6 +225,7 @@
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            android:foreground="?attr/selectableItemBackground"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -93,13 +93,13 @@
             android:orientation="vertical">
 
             <!-- SKIP LINK TEXT - FOR USER TO SKIP ONBOARDING/ TUTORIAL PAGES -->
-
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:clickable="true"
                 android:focusable="true">
 
+                <!-- SKIP TEXT -->
                 <TextView
                     android:id="@+id/skipButton4"
                     android:layout_width="wrap_content"

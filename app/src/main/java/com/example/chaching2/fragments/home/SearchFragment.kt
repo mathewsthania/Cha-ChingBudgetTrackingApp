@@ -2,6 +2,8 @@ package com.example.chaching2.fragments.home
 
 import android.app.AlertDialog
 import android.app.DatePickerDialog
+import android.app.Dialog
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -22,7 +24,9 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import java.text.SimpleDateFormat
 import java.util.*
+import android.util.Base64
 import android.os.Handler
+import android.view.Window
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 
@@ -252,13 +256,23 @@ class SearchFragment : Fragment() {
 
                 loadingAnimation.visibility = View.GONE
 
+                val adapter = TransactionAdapter(transactionList, userCategoryIconMap, object : TransactionAdapter.OnReceiptClickListener {
+                    override fun onReceiptClick(transaction: Transaction) {
+                        if (!transaction.receiptImage.isNullOrEmpty()) {
+                            showCustomReceiptDialog(transaction.receiptImage!!)
+                        } else {
+                            Toast.makeText(requireContext(), "No receipt attached", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                })
+
                 if (transactionList.isNotEmpty()) {
                     resultsTextView.visibility = View.GONE
-                    recyclerView.adapter = TransactionAdapter(transactionList, userCategoryIconMap)
+                    recyclerView.adapter = adapter
                 } else {
                     resultsTextView.visibility = View.VISIBLE
                     resultsTextView.text = "No results found :("
-                    recyclerView.adapter = TransactionAdapter(emptyList(), userCategoryIconMap)
+                    recyclerView.adapter = adapter
                 }
             }
             .addOnFailureListener { error ->
@@ -292,5 +306,26 @@ class SearchFragment : Fragment() {
                 onComplete()
                 Toast.makeText(requireContext(), "Failed to load user categories", Toast.LENGTH_SHORT).show()
             }
+    }
+
+    private fun showCustomReceiptDialog(receiptImageBase64: String) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_receipt_image, null)
+
+        val imageView = dialogView.findViewById<ImageView>(R.id.receiptImageView)
+
+        val dialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
+
+        if (receiptImageBase64.isNotEmpty()) {
+            val imageBytes = Base64.decode(receiptImageBase64, Base64.DEFAULT)
+            val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+            imageView.setImageBitmap(bitmap)
+            imageView.visibility = View.VISIBLE
+
+        } else {
+            imageView.visibility = View.GONE
+        }
+        dialog.show()
     }
 }

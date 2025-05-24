@@ -162,6 +162,7 @@
                         android:layout_width="190dp"
                         android:layout_height="40dp"
                         android:layout_gravity="center"
+                        android:foreground="?attr/selectableItemBackground"
                         android:background="@drawable/lightblue_background"
                         android:orientation="vertical"
                         android:clickable="true"
@@ -191,6 +192,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_marginHorizontal="20dp"
                     android:hint="Select Category">
 
@@ -218,6 +220,7 @@
                     android:layout_marginTop="12dp"
                     android:textColor="#413B3B"
                     android:textSize="16dp"
+                    android:foreground="?attr/selectableItemBackground"
                     android:background="@drawable/blue_rounded_button"
                     app:cornerRadius="14dp" />
 

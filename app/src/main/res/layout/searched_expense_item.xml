@@ -95,6 +95,7 @@
         android:layout_width="250dp"
         android:layout_height="60dp"
         android:layout_gravity="center"
+        android:descendantFocusability="blocksDescendants"
         android:background="@drawable/attached_receipt_button"
         android:orientation="vertical"
         android:foreground="?attr/selectableItemBackground"

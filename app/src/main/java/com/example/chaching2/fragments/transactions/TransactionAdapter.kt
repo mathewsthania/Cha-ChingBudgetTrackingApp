@@ -12,8 +12,15 @@ import com.example.chaching2.mapCategoryIconStringToResId
 import java.util.Date
 import java.util.Locale
 
-class TransactionAdapter(private val transactions: List<Transaction> ,  private val userCategoryIconMap: Map<String, Int> ) :
+class TransactionAdapter(
+    private val transactions: List<Transaction>,
+    private val userCategoryIconMap: Map<String, Int>,
+    private val listener: OnReceiptClickListener):
     RecyclerView.Adapter<TransactionAdapter.TransactionViewHolder>() {
+
+    interface OnReceiptClickListener {
+        fun onReceiptClick(transaction: Transaction)
+    }
 
     private val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
 
@@ -22,6 +29,7 @@ class TransactionAdapter(private val transactions: List<Transaction> ,  private 
         val dateText: TextView = itemView.findViewById(R.id.expenseDate) // Correct ID for date
         val categoryText: TextView = itemView.findViewById(R.id.expenseCategoryName) // Correct ID for category
         val categoryIcon: View = itemView.findViewById(R.id.expenseCategoryIcon)
+        val attachedReceiptBox: View = itemView.findViewById(R.id.attachedReceiptBox)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TransactionViewHolder {
@@ -43,6 +51,11 @@ class TransactionAdapter(private val transactions: List<Transaction> ,  private 
             ?: R.drawable.category_choose_icon2
 
         holder.categoryIcon.setBackgroundResource(iconResId)
+
+        // Set click listener on the attachedReceiptBox
+        holder.attachedReceiptBox.setOnClickListener {
+            listener.onReceiptClick(transaction)
+        }
     }
 
     override fun getItemCount(): Int = transactions.size
