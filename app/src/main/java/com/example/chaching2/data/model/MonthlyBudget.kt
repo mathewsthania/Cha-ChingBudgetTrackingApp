@@ -9,15 +9,32 @@ import java.time.Month
 @Entity(
     tableName = "monthly_budget",
     foreignKeys = [
-        ForeignKey(entity = User::class, parentColumns = ["userId"], childColumns = ["userId"])
-    ])
-
-data class MonthlyBudget (
-    @PrimaryKey(autoGenerate = true) val budgetId: Long = 0,
-    val userId: Long,
-    val categoryId: Long,
-    val category: String,
-    val minAmount: Double,
-    val maxAmount: Double,
-    val month: Int
+        ForeignKey(
+            entity = User::class,
+            parentColumns = ["userId"],
+            childColumns = ["userId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["userId"])]
 )
+data class MonthlyBudget(
+
+    @PrimaryKey(autoGenerate = true)
+    var budgetId: Long = 0,
+
+    var userId: Long = 0,
+    var uid: String = "",
+
+    var userCategoryId: String? = null,
+    var categoryName: String? = null,
+
+    var minAmount: Double = 0.0,
+    var maxAmount: Double = 0.0,
+
+    var deadline: Long = 0L // Store as timestamp
+
+) {
+    // Firebase requires a no-arg constructor
+    constructor() : this(0, 0, "", null, null, 0.0, 0.0, 0L)
+}

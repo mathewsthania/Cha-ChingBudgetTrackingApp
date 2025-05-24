@@ -39,14 +39,14 @@ class BudgetFragment : Fragment(R.layout.fragment_budget) {
 
         // Load and observe monthly budgets for this user & month
         lifecycleScope.launch {
-            budgetDao.getBudgetsForUserAndMonth(userId, currentMonth)
+            /*budgetDao.getBudgetsForUserAndMonth(userId, currentMonth)
                 .observe(viewLifecycleOwner) { budgets ->
                     val total = budgets.sumOf { it.minAmount + it.maxAmount }
                     totalBudgetAmountTextView.text = "R$total"
 
                     monthlyBudgetAdapter = MonthlyBudgetAdapter(budgets)
                     recyclerView.adapter = monthlyBudgetAdapter
-                }
+                }*/
         }
     }
 
