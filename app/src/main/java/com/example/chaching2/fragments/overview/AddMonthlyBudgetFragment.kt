@@ -79,20 +79,31 @@ class AddMonthlyBudgetFragment : Fragment() {
         val view = inflater.inflate(R.layout.fragment_add_monthly_budget, container, false)
 
         val sessionManager = SessionManager(requireContext())
+        val currencyCode = sessionManager.getCurrency()
+
+        val currencySymbol = when (currencyCode) {
+            "USD" -> "$"
+            "EUR" -> "€"
+            "GBP" -> "£"
+            "JPY" -> "¥"
+            "INR" -> "₹"
+            else -> "R"
+        }
+
+        minInput = view.findViewById(R.id.etMinAmount)
+        maxInput = view.findViewById(R.id.etMaxAmount)
+
+        minInput.hint = "Min Amount ($currencySymbol)"
+        maxInput.hint = "Max Amount ($currencySymbol)"
+
         localUserId = sessionManager.getUserId()
         firebaseUid = FirebaseAuth.getInstance().currentUser?.uid
 
         spinner = view.findViewById(R.id.spinnerCategory)
-        minInput = view.findViewById(R.id.etMinAmount)
-        maxInput = view.findViewById(R.id.etMaxAmount)
+
         deadlineTextView = view.findViewById(R.id.tvDeadline)
         backButton = view.findViewById(R.id.BackToDashboardButton)
         saveButton = view.findViewById(R.id.btnSaveBudget)
-
-        val dao = AppDatabase.getDatabase(requireContext()).monthlyBudgetDAO()
-        val repository = MonthlyBudgetRepository(dao)
-        val factory = MonthlyBudgetViewModelFactory(repository)
-        viewModel = ViewModelProvider(this, factory)[MonthlyBudgetViewModel::class.java]
 
         setupSpinner()
         loadCategories()
@@ -217,7 +228,25 @@ class AddMonthlyBudgetFragment : Fragment() {
             deadline = deadline
         )
 
-        viewModel.saveBudget(budget)
-        Toast.makeText(requireContext(), "Budget saved", Toast.LENGTH_SHORT).show()
+        val db = FirebaseFirestore.getInstance()
+
+        firebaseUid?.let { uid ->
+            val budgetRef = db.collection("monthly_budgets")
+                .document(uid)
+                .collection("budgets")
+                .document() // auto-generate ID
+
+            budgetRef.set(budget)
+                .addOnSuccessListener {
+                    Toast.makeText(requireContext(), "Budget saved", Toast.LENGTH_SHORT).show()
+                    (requireActivity() as? MainActivity)?.apply {
+                        setUpNavigation()
+                        setSelectedTab(NavBarTabs.OVERVIEW)
+                    }
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(requireContext(), "Failed to save budget: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+        }
     }
 }

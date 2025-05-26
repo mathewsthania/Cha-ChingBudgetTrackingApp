@@ -8,15 +8,15 @@ import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
 import com.example.chaching2.R
-import com.example.chaching2.data.AppDatabase
+import com.example.chaching2.data.model.User
 import com.example.chaching2.fragments.authentication.SessionManager
-import kotlinx.coroutines.launch
+import com.google.firebase.firestore.FirebaseFirestore
 
 class ProfilePictureSelectFragment : Fragment() {
 
     private val viewModel: ProfileViewModel by activityViewModels()
+    private val firestore = FirebaseFirestore.getInstance()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -24,26 +24,21 @@ class ProfilePictureSelectFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_profile_picture_select, container, false)
 
-        // Loop through all child views and find icons with tag = "profile_icon"
+        val bottomNav = activity?.findViewById<View>(R.id.customBottomNav)
+        bottomNav?.visibility = View.GONE
+
         val rootViewGroup = view as ViewGroup
         setClickListenersRecursively(rootViewGroup)
 
-
-        // Find the arrow ImageView by its ID
-        val arrowImageView = view.findViewById<ImageView>(R.id.imageView) // Assuming the arrow has the ID "imageView"
-
-        // Set an OnClickListener to handle the arrow click
+        val arrowImageView = view.findViewById<ImageView>(R.id.imageView)
         arrowImageView.setOnClickListener {
-            // When the arrow is clicked, replace the current fragment with ProfileFragment
-            val fragmentTransaction: FragmentTransaction = parentFragmentManager.beginTransaction()
-            val profileFragment = ProfileFragment()  // Your ProfileFragment
-            fragmentTransaction.replace(
-                R.id.fragment_container,
-                profileFragment
-            )  // Replace with your container ID
-            fragmentTransaction.addToBackStack(null)  // Optionally, add to back stack if you want to allow going back to the previous fragment
-            fragmentTransaction.commit()
+            val profileFragment = ProfileFragment()
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, profileFragment)
+                .addToBackStack(null)
+                .commit()
         }
+
         return view
     }
 
@@ -54,14 +49,11 @@ class ProfilePictureSelectFragment : Fragment() {
             if (child is ViewGroup) {
                 setClickListenersRecursively(child)
             } else if (child is ImageView && child.tag == "profile_icon") {
-                val iconRes = (child.drawable.constantState)?.let { state ->
-                    // Try to reassign drawable to resource ID
-                    getDrawableResourceIdFromImage(child)
-                }
+                val iconRes = getDrawableResourceIdFromImage(child)
                 if (iconRes != null) {
                     child.setOnClickListener {
                         viewModel.selectIcon(iconRes)
-                        saveToPreferences(iconRes)
+                        saveToPreferencesAndFirestore(iconRes)
                         parentFragmentManager.popBackStack()
                     }
                 }
@@ -70,7 +62,6 @@ class ProfilePictureSelectFragment : Fragment() {
     }
 
     private fun getDrawableResourceIdFromImage(imageView: ImageView): Int? {
-        // Manually assign each imageView's drawable to its resource ID (safe mapping)
         return when (imageView.id) {
             R.id.imageView5 -> R.drawable.select_profile_icons
             R.id.imageView6 -> R.drawable.select_profile_icons1_0
@@ -106,25 +97,24 @@ class ProfilePictureSelectFragment : Fragment() {
         }
     }
 
-    private fun saveToPreferences(resId: Int) {
+    private fun saveToPreferencesAndFirestore(resId: Int) {
+        // Optional: Save to SharedPreferences if other parts of the app rely on it
         val sharedPref = requireContext().getSharedPreferences("profile_prefs", 0)
         sharedPref.edit().putInt("profile_icon", resId).apply()
 
-        // Also save to Room DB
+        // Save to Firestore
         val sessionManager = SessionManager(requireContext())
-        val db = AppDatabase.getDatabase(requireContext())
-        val userDao = db.userDAO()
         val username = sessionManager.getUsername()
 
         if (username != null) {
-            // Update user in coroutine
-            lifecycleScope.launch {
-                val user = userDao.getUserByUsername(username)
-                if (user != null) {
-                    val updatedUser = user.copy(profilePicture = resId.toString()) // store resId as String
-                    userDao.updateUser(updatedUser)
+            val userRef = firestore.collection("users").document(username)
+            userRef.update("profilePicture", resId.toString())
+                .addOnSuccessListener {
+                    // Optional: log or toast success
                 }
-            }
+                .addOnFailureListener {
+                    // Optional: log error or notify user
+                }
         }
     }
 }

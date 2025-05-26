@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.chaching2.R
 import java.text.SimpleDateFormat
 import com.example.chaching2.data.model.Transaction
+import com.example.chaching2.fragments.profile.CurrencyConverter
 import com.example.chaching2.mapCategoryIconStringToResId
 import java.util.Date
 import java.util.Locale
@@ -15,8 +16,9 @@ import java.util.Locale
 class TransactionAdapter(
     private val transactions: List<Transaction>,
     private val userCategoryIconMap: Map<String, Int>,
-    private val listener: OnReceiptClickListener):
-    RecyclerView.Adapter<TransactionAdapter.TransactionViewHolder>() {
+    private val listener: OnReceiptClickListener,
+    private val currencyCode: String // <-- NEW
+) : RecyclerView.Adapter<TransactionAdapter.TransactionViewHolder>() {
 
     interface OnReceiptClickListener {
         fun onReceiptClick(transaction: Transaction)
@@ -42,7 +44,7 @@ class TransactionAdapter(
         val transaction = transactions[position]
         val formattedDate = dateFormat.format(Date(transaction.date))
 
-        holder.amountText.text = "${transaction.amount}"
+        holder.amountText.text = CurrencyConverter.format(transaction.amount ?: 0.0, currencyCode)
         holder.dateText.text = "Date: $formattedDate"
         holder.categoryText.text = "${transaction.categoryName}"
 

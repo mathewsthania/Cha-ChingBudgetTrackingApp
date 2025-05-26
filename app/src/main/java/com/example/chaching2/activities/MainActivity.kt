@@ -28,14 +28,14 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // method used to clear local firestore cache
-        /* FirebaseFirestore.getInstance().clearPersistence()
+        //method used to clear local firestore cache
+        FirebaseFirestore.getInstance().clearPersistence()
             .addOnSuccessListener {
                 Log.d("Firestore", "Local persistence cache cleared")
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Failed to clear cache", e)
-            } */
+            }
 
         // loads shared preferences to determine the users state
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)

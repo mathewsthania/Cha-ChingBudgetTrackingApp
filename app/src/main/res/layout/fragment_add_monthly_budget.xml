@@ -130,7 +130,7 @@
                     android:layout_gravity="center"
                     android:background="@android:color/transparent"
                     android:paddingLeft="10dp"
-                    android:hint="R100.00"
+                    android:hint=""
                     android:inputType="numberDecimal" />
             </LinearLayout>
 
@@ -165,7 +165,7 @@
                     android:layout_gravity="center"
                     android:background="@android:color/transparent"
                     android:paddingLeft="10dp"
-                    android:hint="R100.00"
+                    android:hint=""
                     android:inputType="numberDecimal" />
             </LinearLayout>
 

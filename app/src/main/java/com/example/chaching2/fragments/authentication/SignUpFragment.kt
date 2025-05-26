@@ -11,8 +11,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.example.chaching2.R
-import com.example.chaching2.data.AppDatabase
-import com.example.chaching2.data.dao.UserDAO
 import com.example.chaching2.data.model.User
 import com.example.chaching2.databinding.FragmentSignUpBinding
 import com.example.chaching2.fragments.onboarding.TutorialPage1Fragment
@@ -20,12 +18,8 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
-import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * SignUpFragment handles user registration.
@@ -40,7 +34,6 @@ class SignUpFragment : Fragment() {
     private var _binding: FragmentSignUpBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var userDao: UserDAO
     private lateinit var auth: FirebaseAuth
 
     override fun onCreateView(
@@ -48,14 +41,14 @@ class SignUpFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentSignUpBinding.inflate(inflater, container, false)
-        val view = binding.root // inflates view using view binding
+        val view = binding.root
 
-        val togglePassword = view.findViewById<TextView>(R.id.togglePasswordText)
+        auth = FirebaseAuth.getInstance()
 
         // handles the show/hide toggle password logic
+        val togglePassword = view.findViewById<TextView>(R.id.togglePasswordText)
         togglePassword.setOnClickListener {
             val currentTypeface = binding.password.typeface
-
             val isPasswordHidden = binding.password.inputType ==
                     (InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
 
@@ -73,15 +66,9 @@ class SignUpFragment : Fragment() {
 
             // restoring typeface - font of the actual text field (fredoka)
             binding.password.typeface = currentTypeface
-
-            // Move cursor to the end after toggling
             binding.password.setSelection(binding.password.text?.length ?: 0)
         }
 
-        val database = AppDatabase.getDatabase(requireContext())
-        userDao = database.userDAO()
-        auth = FirebaseAuth.getInstance()
-        val firestore = Firebase.firestore // firestore added
         binding.signUpButton.setOnClickListener {
             handleSignUp()
         }
@@ -136,12 +123,12 @@ class SignUpFragment : Fragment() {
         // exception handling to check if username already exists in Firestore
         firestore.collection("users").whereEqualTo("username", username).get()
             .addOnSuccessListener { documents ->
-                // if it does already exist
+                // if it does already exis
                 if (!documents.isEmpty) {
                     showLoading(false)
                     Toast.makeText(requireContext(), "Username already exists", Toast.LENGTH_SHORT).show()
-                // if it does not exist, create users account
                 } else {
+                    // if it does not exist, create users account
                     createFirebaseUser(name, surname, email, username, password)
                 }
             }
@@ -173,27 +160,21 @@ class SignUpFragment : Fragment() {
                     // saves user to firestore
                     firestore.collection("users").document(firebaseUid).set(newUser)
                         .addOnSuccessListener {
-                            lifecycleScope.launch {
-                                val userId = withContext(Dispatchers.IO) {
-                                    userDao.insertUser(newUser)
-                                }
 
-                                // saves session - using session manager
-                                val session = SessionManager(requireContext())
-                                session.saveUsername(username)
-                                session.saveName(name)
-                                session.saveUserId(userId)
+                            // saves session - using session manager
+                            val session = SessionManager(requireContext())
+                            session.saveUsername(username)
+                            session.saveName(name)
+                            session.saveUserId(firebaseUid.hashCode().toLong()) // just using hash for consistent Long
 
-                                val sharedPref = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-                                sharedPref.edit().putLong("userId", userId).apply()
+                            val sharedPref = requireContext().getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                            sharedPref.edit().putLong("userId", firebaseUid.hashCode().toLong()).apply()
 
-                                // hide loading - and take user to the onboarding pages
-                                showLoading(false)
-
-                                parentFragmentManager.beginTransaction()
-                                    .replace(R.id.fragment_container, TutorialPage1Fragment())
-                                    .commit()
-                            }
+                            // hide loading - and take user to the onboarding pages
+                            showLoading(false)
+                            parentFragmentManager.beginTransaction()
+                                .replace(R.id.fragment_container, TutorialPage1Fragment())
+                                .commit()
                         }
                         .addOnFailureListener { e ->
                             showLoading(false)
@@ -202,6 +183,7 @@ class SignUpFragment : Fragment() {
 
                 } else {
                     showLoading(false)
+
                     // if inputs are incorrect - show specific error messages
                     val errorMsg = when (val exception = task.exception) {
                         is FirebaseAuthUserCollisionException -> "Email already in use"
@@ -209,7 +191,6 @@ class SignUpFragment : Fragment() {
                         is FirebaseAuthInvalidCredentialsException -> "Invalid email"
                         else -> exception?.localizedMessage ?: "Sign-up failed"
                     }
-
                     Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_LONG).show()
                 }
             }

@@ -8,7 +8,7 @@
     <LinearLayout
         android:id="@+id/dialogContainer"
         android:layout_width="match_parent"
-        android:layout_height="243dp"
+        android:layout_height="248dp"
         android:background="@color/bluebackgroundcolour"
         android:elevation="4dp"
         android:orientation="vertical"
@@ -17,7 +17,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="226dp"
+            android:layout_height="232dp"
             android:layout_gravity="center"
             android:layout_marginHorizontal="10dp"
             android:background="@color/white"
@@ -27,45 +27,41 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:background="@drawable/calendar_close_button_background_red" />
-
-                <Space
-                    android:layout_width="18dp"
-                    android:layout_height="match_parent" />
 
                 <TextView
                     android:id="@+id/textView13"
                     android:layout_width="227dp"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_semibold"
                     android:text="Upload Image"
                     android:textAlignment="center"
                     android:textColor="#707070"
-                    android:textSize="20sp" />
-
-                <Space
-                    android:layout_width="15dp"
-                    android:layout_height="match_parent" />
-
-                <LinearLayout
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:background="@drawable/calendar_button_background_green" />
+                    android:textSize="24sp" />
 
             </LinearLayout>
 
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="42dp" />
+                android:layout_height="15dp" />
+
+            <LinearLayout
+                android:id="@+id/line1"
+                android:layout_width="400dp"
+                android:layout_gravity="center"
+                android:layout_height="4dp"
+                android:background="#C4E3FF"
+                android:orientation="vertical"/>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="15dp" />
 
             <LinearLayout
                 android:id="@+id/galleryContainer"
                 android:layout_width="428dp"
-                android:layout_height="38dp"
+                android:layout_height="39dp"
                 android:layout_gravity="center"
                 android:background="@android:color/transparent"
                 android:orientation="vertical"> <!-- initially no background -->
@@ -74,15 +70,24 @@
                     android:id="@+id/selectFromGallery"
                     android:layout_width="253dp"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
                     android:layout_gravity="center"
                     android:text="Select image from gallery"
                     android:textAlignment="center"
                     android:textSize="20sp" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/line2"
+                android:layout_width="200dp"
+                android:layout_gravity="center"
+                android:layout_height="1dp"
+                android:background="#BFBFBF"
+                android:orientation="vertical"/>
+
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="10dp" />
+                android:layout_height="14dp" />
 
             <LinearLayout
                 android:id="@+id/fileContainer"
@@ -96,15 +101,24 @@
                     android:id="@+id/fileName"
                     android:layout_width="218dp"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
                     android:layout_gravity="center"
                     android:text="Select File"
                     android:textAlignment="center"
                     android:textSize="20sp" />
             </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/expenseLine"
+                android:layout_width="200dp"
+                android:layout_gravity="center"
+                android:layout_height="1dp"
+                android:background="#BFBFBF"
+                android:orientation="vertical"/>
+
             <Space
                 android:layout_width="match_parent"
-                android:layout_height="10dp" />
+                android:layout_height="15dp" />
 
             <LinearLayout
                 android:id="@+id/takePictureContainer"
@@ -118,6 +132,7 @@
                     android:id="@+id/takePicture"
                     android:layout_width="218dp"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
                     android:layout_gravity="center"
                     android:text="Take a Photo"
                     android:textAlignment="center"

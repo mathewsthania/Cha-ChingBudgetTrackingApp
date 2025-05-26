@@ -218,7 +218,7 @@
                     android:text="View Category Totals"
                     android:fontFamily="@font/fredoka_medium"
                     android:layout_marginTop="12dp"
-                    android:textColor="#413B3B"
+                    android:textColor="@color/white"
                     android:textSize="16dp"
                     android:foreground="?attr/selectableItemBackground"
                     android:background="@drawable/blue_rounded_button"

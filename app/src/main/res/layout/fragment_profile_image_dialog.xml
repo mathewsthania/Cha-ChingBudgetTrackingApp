@@ -17,7 +17,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="167dp"
+            android:layout_height="175dp"
             android:layout_gravity="center"
             android:layout_marginHorizontal="10dp"
             android:background="@drawable/white_background"
@@ -28,24 +28,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:layout_marginLeft="14dp"
                 android:orientation="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/exitButton"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/calendar_close_button_background_red"
-                    android:clickable="true"
-                    android:contentDescription="exit buttons"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:id="@+id/imageView9"
-                        android:layout_width="match_parent"
-                        android:layout_height="19dp"
-                        android:layout_gravity="center"
-                        app:srcCompat="@drawable/exit_icon_white" />
-                </LinearLayout>
 
                 <Space
                     android:layout_width="wrap_content"
@@ -66,23 +50,35 @@
                     android:layout_height="match_parent" />
 
                 <LinearLayout
-                    android:id="@+id/confirmButton"
+                    android:id="@+id/exitButton"
                     android:layout_width="30dp"
                     android:layout_height="30dp"
-                    android:background="@drawable/calendar_button_background_green"
+                    android:background="@drawable/calendar_close_button_background_red"
                     android:clickable="true"
                     android:contentDescription="exit buttons"
                     android:focusable="true">
 
                     <ImageView
-                        android:id="@+id/imageView39"
+                        android:id="@+id/imageView9"
                         android:layout_width="match_parent"
                         android:layout_height="19dp"
                         android:layout_gravity="center"
-                        app:srcCompat="@drawable/tick_icon_white" />
+                        app:srcCompat="@drawable/exit_icon_white" />
                 </LinearLayout>
 
             </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="15dp" />
+
+            <LinearLayout
+                android:id="@+id/line1"
+                android:layout_width="400dp"
+                android:layout_gravity="center"
+                android:layout_height="4dp"
+                android:background="#C4E3FF"
+                android:orientation="vertical"/>
 
             <Space
                 android:layout_width="match_parent"

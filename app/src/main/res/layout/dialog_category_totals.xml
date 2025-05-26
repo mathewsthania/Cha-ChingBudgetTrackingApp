@@ -41,19 +41,19 @@
             android:layout_height="wrap_content"
             android:textSize="16sp"
             android:fontFamily="@font/fredoka_medium"
-            android:textColor="@color/black" />
+            android:textColor="@color/greybuttoncolor" />
     </ScrollView>
 
     <Button
         android:id="@+id/okButton"
         android:layout_width="250dp"
-        android:layout_height="35dp"
+        android:layout_height="40dp"
         android:layout_gravity="center"
         android:fontFamily="@font/fredoka_medium"
         android:textAlignment="center"
         android:paddingTop="5dp"
         android:text="Exit"
         android:textSize="18dp"
-        android:textColor="@android:color/black"
+        android:textColor="@android:color/white"
         android:background="@drawable/white_rounded_button"/>
 </LinearLayout>

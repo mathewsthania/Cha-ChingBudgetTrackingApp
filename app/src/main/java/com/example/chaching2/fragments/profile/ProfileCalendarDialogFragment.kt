@@ -26,20 +26,6 @@ class ProfileCalendarDialogFragment(
 
         // cancel and confirm button
         val calendarView = dialog.findViewById<CalendarView>(R.id.calendarView)
-        val closeButton = dialog.findViewById<View>(R.id.imageView37)  // Red button (close)
-        val confirmButton = dialog.findViewById<View>(R.id.imageView38)  // Green button (confirm)
-        confirmButton.setOnClickListener {
-            // If a date is selected, pass it to the callback (onDateSelected)
-            val selectedDate = calendarView.date
-            val formattedDate = java.text.SimpleDateFormat("dd/MM/yyyy").format(selectedDate)
-            onDateSelected(formattedDate)
-            dismiss()  // Close the dialog after confirming
-        }
-        // Red button (close): Dismiss the dialog when clicked
-        closeButton.setOnClickListener {
-            dismiss()
-        }
-
 
         calendarView.setOnDateChangeListener { _, year, month, dayOfMonth ->
             val cal = Calendar.getInstance()

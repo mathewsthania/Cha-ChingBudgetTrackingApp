@@ -11,7 +11,11 @@ import com.example.chaching2.R
 import com.example.chaching2.data.model.Transaction
 import com.example.chaching2.mapCategoryIconStringToResId
 
-class ExpenseAdapter(private val expenses: List<Transaction> , private val userCategories: List<Category>) :
+class ExpenseAdapter(
+    private val context: android.content.Context,
+    private val expenses: List<Transaction>,
+    private val userCategories: List<Category>
+) :
     RecyclerView.Adapter<ExpenseAdapter.ExpenseViewHolder>() {
 
     inner class ExpenseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -30,8 +34,12 @@ class ExpenseAdapter(private val expenses: List<Transaction> , private val userC
     override fun onBindViewHolder(holder: ExpenseViewHolder, position: Int) {
         val transaction = expenses[position]
         holder.categoryName.text = transaction.categoryName ?: "Unknown"
-        holder.amount.text = transaction.amount.toString()
-        holder.currency.text = "R"
+        val prefs = context.getSharedPreferences("user_settings", android.content.Context.MODE_PRIVATE)
+        val selectedCurrency = prefs.getString("currency", "ZAR") ?: "ZAR"
+        val formattedAmount = com.example.chaching2.fragments.profile.CurrencyConverter.format(transaction.amount, selectedCurrency)
+
+        holder.amount.text = formattedAmount
+        holder.currency.text = ""
 
         val userCategory = userCategories.find { it.categoryName == transaction.categoryName }
 

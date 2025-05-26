@@ -173,7 +173,6 @@
                     android:textColor="@color/black"
                     android:textSize="28sp" />
 
-
                 <!-- The RecyclerView Placeholder for the List of Recently Added Expenses -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/AddedExpensesList"
@@ -181,9 +180,17 @@
                     android:layout_height="wrap_content"
                     android:padding="8dp" />
 
+                <ImageView
+                    android:id="@+id/recently_added_loading"
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
+                    android:layout_gravity="center"
+                    android:visibility="gone" />
+
                 <Space
                     android:layout_width="match_parent"
                     android:layout_height="30dp" />
+
 
                 <!-- The Recently Added Title -->
                 <TextView

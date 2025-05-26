@@ -21,16 +21,19 @@ import com.example.chaching2.data.model.Transaction
 import com.example.chaching2.data.model.UserCategory
 import com.example.chaching2.fragments.transactions.TransactionAdapter
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.database.*
 import java.text.SimpleDateFormat
 import java.util.*
 import android.util.Base64
-import android.os.Handler
-import android.view.Window
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
+import android.content.Context
+import com.example.chaching2.fragments.profile.CurrencyConverter
 
 class SearchFragment : Fragment() {
+
+    private fun getUserCurrency(): String {
+        val prefs = requireContext().getSharedPreferences("user_settings", Context.MODE_PRIVATE)
+        return prefs.getString("currency", "ZAR") ?: "ZAR"
+    }
 
     private lateinit var fromDateTextView: TextView
     private lateinit var toDateTextView: TextView
@@ -218,8 +221,9 @@ class SearchFragment : Fragment() {
         val totalsTextView = dialogView.findViewById<TextView>(R.id.totalsText)
         val okButton = dialogView.findViewById<Button>(R.id.okButton)
 
+        val userCurrency = getUserCurrency()
         val message = categoryTotals.entries.joinToString("\n") { (category, total) ->
-            "$category: R${"%.2f".format(total)}"
+            "$category: ${CurrencyConverter.format(total, userCurrency)}"
         }
         totalsTextView.text = message
 
@@ -256,15 +260,22 @@ class SearchFragment : Fragment() {
 
                 loadingAnimation.visibility = View.GONE
 
-                val adapter = TransactionAdapter(transactionList, userCategoryIconMap, object : TransactionAdapter.OnReceiptClickListener {
-                    override fun onReceiptClick(transaction: Transaction) {
-                        if (!transaction.receiptImage.isNullOrEmpty()) {
-                            showCustomReceiptDialog(transaction.receiptImage!!)
-                        } else {
-                            Toast.makeText(requireContext(), "No receipt attached", Toast.LENGTH_SHORT).show()
+                val userCurrency = getUserCurrency()
+
+                val adapter = TransactionAdapter(
+                    transactionList,
+                    userCategoryIconMap,
+                    object : TransactionAdapter.OnReceiptClickListener {
+                        override fun onReceiptClick(transaction: Transaction) {
+                            if (!transaction.receiptImage.isNullOrEmpty()) {
+                                showCustomReceiptDialog(transaction.receiptImage!!)
+                            } else {
+                                Toast.makeText(requireContext(), "No receipt attached", Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
-                })
+                    },
+                    userCurrency // 👈 pass the currency here
+                )
 
                 if (transactionList.isNotEmpty()) {
                     resultsTextView.visibility = View.GONE

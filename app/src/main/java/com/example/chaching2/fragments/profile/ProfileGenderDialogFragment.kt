@@ -66,14 +66,17 @@ class ProfileGenderDialogFragment : DialogFragment(){
 
         femaleContainer.setOnClickListener {
             selectGender(Gender.FEMALE)
+            dismiss()
         }
 
         maleContainer.setOnClickListener {
             selectGender(Gender.MALE)
+            dismiss()
         }
 
         otherContainer.setOnClickListener {
             selectGender(Gender.OTHER)
+            dismiss()
         }
 
         return view

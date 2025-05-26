@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.ContextCompat
@@ -20,6 +21,7 @@ class ProfileImageDialogFragment : DialogFragment() {
     private lateinit var iconContainer: View
     private lateinit var galleryText: TextView
     private lateinit var iconText: TextView
+    private lateinit var exitButton: LinearLayout
     fun setGalleryLauncher(launcher: ActivityResultLauncher<Intent>) {
         this.galleryLauncher = launcher
     }
@@ -33,8 +35,7 @@ class ProfileImageDialogFragment : DialogFragment() {
         iconContainer = view.findViewById(R.id.iconContainer)
         galleryText = view.findViewById(R.id.selectFromGallery)
         iconText = view.findViewById(R.id.icon)
-
-
+        exitButton = view.findViewById<LinearLayout>(R.id.exitButton)
 
         galleryContainer.setOnClickListener {
             highlightSelection(SelectionType.GALLERY)
@@ -50,6 +51,11 @@ class ProfileImageDialogFragment : DialogFragment() {
             highlightSelection(SelectionType.ICON)
             openSelectIconFragment()
             dismiss()
+        }
+
+        // Handle Cancel button click
+        exitButton.setOnClickListener {
+            dismiss()  // Dismiss the dialog when Cancel is clicked
         }
 
         builder.setView(view)

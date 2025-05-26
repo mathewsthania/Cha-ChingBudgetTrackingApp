@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:padding="12dp"
     android:layout_marginBottom="8dp"
-    android:background="@drawable/category_item_background_income"
+    android:background="@drawable/category_item_background_default"
     android:elevation="2dp"
     android:clipToPadding="false"
     android:clipChildren="false"
@@ -30,8 +30,8 @@
     <LinearLayout
         android:id="@+id/expenseLine"
         android:layout_width="320dp"
-        android:layout_height="2dp"
-        android:background="#0057A5"
+        android:layout_height="3dp"
+        android:background="#5db2ff"
         android:orientation="vertical"/>
 
     <Space
@@ -60,18 +60,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="House"
-            android:textColor="#0057A5"
+            android:textColor="#5db2ff"
             android:layout_gravity="center"
-            android:fontFamily="@font/fredoka_medium"
-            android:textSize="18sp"/>
-
-        <TextView
-            android:id="@+id/expenseCurrency"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="R"
-            android:layout_gravity="center|end"
-            android:textColor="#0057A5"
             android:fontFamily="@font/fredoka_medium"
             android:textSize="18sp"/>
 
@@ -82,7 +72,7 @@
             android:layout_gravity="center"
             android:text="1000"
             android:fontFamily="@font/fredoka_medium"
-            android:textColor="#0057A5"
+            android:textColor="#5db2ff"
             android:textSize="18sp" />
     </LinearLayout>
 
@@ -140,7 +130,7 @@
                 android:focusable="false"
                 android:fontFamily="@font/fredoka_medium"
                 android:text="Attached Receipt"
-                android:textColor="#0057A5"
+                android:textColor="#5db2ff"
                 android:textSize="18sp" />
         </LinearLayout>
     </LinearLayout>

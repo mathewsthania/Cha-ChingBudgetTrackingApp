@@ -21,34 +21,43 @@
 
     <color name="bluebackgroundcolour">#C4E3FF</color>
     <color name="bluebackground">#C4E3FF</color>
-    <color name="greybuttoncolor">#E8E8E8</color>
+    <color name="greybuttoncolor">#999999</color>
     <color name="greybuttontextcolor">#464646</color>
+    <color name="lightGrey">#BFBFBF</color>
     <color name="bluebuttontextcolor">#388FDD</color>
     <color name="lightblue_main_color">#C4E3FF</color>
 
+    // budget colors
+    <color name="budget_default">#C4E3FF</color>
+    <color name="budget_expired">#CB2A1B</color>
+
     <!-- searched transaction item text colours -->
-    <color name="searched_expense_item_text_orange">#FF9200</color>
-    <color name="searched_expense_item_text_pink">#FF78BB</color>
-    <color name="searched_expense_item_text_green">#408340</color>
-    <color name="searched_expense_item_text_purple">#915CFF</color>
-    <color name="searched_expense_item_text_yellow">#FFCF00</color>
-    <color name="searched_expense_item_text_red">#CB2A1B</color>
-    <color name="searched_expense_item_text_light_blue">#364494</color>
-    <color name="searched_expense_item_text_dark_blue">#5DB2FF</color>
-    <color name="searched_expense_item_text_default">#606060</color>
+    <color name="searched_expense_item_text_housing">#FF9200</color>
+    <color name="searched_expense_item_text_food">#FF78BB</color>
+    <color name="searched_expense_item_text_healthcare">#408340</color>
+    <color name="searched_expense_item_text_savings">#915CFF</color>
+    <color name="searched_expense_item_text_lifestyle">#ffcf00</color>
+    <color name="searched_expense_item_text_entertainment">#CB2A1B</color>
+    <color name="searched_expense_item_text_transport">#364494</color>
+    <color name="searched_expense_item_text_income">#103ec8</color>
+    <color name="searched_expense_item_text_default">#5db2ff</color>
 
     <!-- searched transaction item background colours -->
-    <color name="category_item_background_orange">#FFB149</color>
-    <color name="category_item_background_pink">#FFCBE5</color>
-    <color name="category_item_background_green">#9CED9C</color>
-    <color name="category_item_background_purple">#D1BBFF</color>
-    <color name="category_item_background_yellow">#FFE786</color>
+    <color name="category_item_background_housing">#FFB149</color>
+    <color name="category_item_background_food">#FFCBE5</color>
+    <color name="category_item_background_healthcare">#9CED9C</color>
+    <color name="category_item_background_savings">#d1bbff</color>
+    <color name="category_item_background_lifestyle">#f6ff4e</color>
+    <color name="category_item_background_transport">#798bed</color>
+    <color name="category_item_background_entertainment">#ff6455</color>
+    <color name="category_item_background_income">#4c79ff</color>
     <color name="category_item_background_default">#C4E3FF</color>
 
     <!-- searched transaction item text colours -->
     <color name="category_item_text_orange">#FF9200</color>
     <color name="category_item_text_pink">#FF78BB</color>
     <color name="category_item_text_green">#408340</color>
-    <color name="category_item_text_yellow">#915CFF</color>
+    <color name="category_item_text_purple">#915cff</color>
+    <color name="category_item_text_yellow">#FFCF00</color>
     <color name="category_item_text_default">#606060</color>
 </resources>

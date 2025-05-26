@@ -24,6 +24,7 @@ data class MonthlyBudget(
     var budgetId: Long = 0,
 
     var userId: Long = 0,
+    var id: String = "",
     var uid: String = "",
 
     var userCategoryId: String? = null,
@@ -32,9 +33,10 @@ data class MonthlyBudget(
     var minAmount: Double = 0.0,
     var maxAmount: Double = 0.0,
 
-    var deadline: Long = 0L // Store as timestamp
+    var deadline: Long = 0L, // Store as timestamp
 
+    val currency: String? = null
 ) {
     // Firebase requires a no-arg constructor
-    constructor() : this(0, 0, "", null, null, 0.0, 0.0, 0L)
+    constructor() : this(0, 0, "","", null, null, 0.0, 0.0, 0L, null)
 }

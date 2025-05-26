@@ -18,14 +18,14 @@ class RecentCategoryAdapter(
 ) : RecyclerView.Adapter<RecentCategoryAdapter.CategoryViewHolder>() {
 
     private val mainCategoryColorMap = mapOf(
-        "Housing" to Pair(R.drawable.category_item_background_housing, R.color.category_item_text_orange),
-        "Groceries" to Pair(R.drawable.category_item_background_food_and_groceries, R.color.category_item_text_pink),
-        "Healthcare" to Pair(R.drawable.category_item_background_healthcare, R.color.category_item_text_green),
-        "Savings" to Pair(R.drawable.category_item_background_savings, R.color.category_item_text_pink),
-        "Entertainment and Leisure" to Pair(R.drawable.category_item_background_housing, R.color.category_item_text_orange),
-        "Transportation" to Pair(R.drawable.category_item_background_healthcare, R.color.category_item_text_green),
-        "Lifestyle" to Pair(R.drawable.category_item_background_lifestyle, R.color.category_item_text_yellow),
-        "Income" to Pair(R.drawable.category_item_background_housing, R.color.category_item_text_orange)
+        "Food & Groceries" to Pair(R.drawable.category_item_background_food_and_groceries, R.color.searched_expense_item_text_food),
+        "Savings" to Pair(R.drawable.category_item_background_savings, R.color.searched_expense_item_text_savings),
+        "Housing" to Pair(R.drawable.category_item_background_housing, R.color.searched_expense_item_text_housing),
+        "Healthcare" to Pair(R.drawable.category_item_background_healthcare, R.color.searched_expense_item_text_healthcare),
+        "Entertainment and Leisure" to Pair(R.drawable.category_item_background_entertainment_and_leisure, R.color.searched_expense_item_text_entertainment),
+        "Transportation" to Pair(R.drawable.category_item_background_transport, R.color.searched_expense_item_text_transport),
+        "Lifestyle" to Pair(R.drawable.category_item_background_lifestyle, R.color.searched_expense_item_text_lifestyle),
+        "Income" to Pair(R.drawable.category_item_background_income, R.color.searched_expense_item_text_income)
     )
 
     inner class CategoryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView)
@@ -49,8 +49,8 @@ class RecentCategoryAdapter(
             text.setTextColor(ContextCompat.getColor(context, textColorRes))
         } else {
             // Custom category -> always use default background and default text color
-            container.setBackgroundResource(R.drawable.category_item_background_income)
-            text.setTextColor(ContextCompat.getColor(context, R.color.category_item_text_default))
+            container.setBackgroundResource(R.drawable.category_item_background_default)
+            text.setTextColor(ContextCompat.getColor(context, R.color.searched_expense_item_text_default))
         }
 
         icon.setImageResource(category.iconResId)

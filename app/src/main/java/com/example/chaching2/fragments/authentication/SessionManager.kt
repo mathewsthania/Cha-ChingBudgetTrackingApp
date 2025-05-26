@@ -4,6 +4,7 @@ import android.content.Context
 
 class SessionManager(context: Context) {
     private val prefs = context.getSharedPreferences("user_session", Context.MODE_PRIVATE)
+    private val sharedPreferences = context.getSharedPreferences("user_settings", Context.MODE_PRIVATE)
 
     fun saveUsername(username: String) {
         prefs.edit().putString("username", username).apply()
@@ -31,5 +32,13 @@ class SessionManager(context: Context) {
 
     fun getUserId(): Long {
         return prefs.getLong("USER_ID", -1L)
+    }
+
+    fun setCurrency(currencyCode: String) {
+        sharedPreferences.edit().putString("currency", currencyCode).apply()
+    }
+
+    fun getCurrency(): String {
+        return sharedPreferences.getString("currency", "USD") ?: "USD"
     }
 }

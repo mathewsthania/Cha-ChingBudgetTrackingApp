@@ -20,6 +20,7 @@ import com.google.firebase.auth.FirebaseAuth
 import java.util.*
 import android.os.Handler
 import android.util.Log
+import android.widget.ImageView
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 
@@ -32,6 +33,7 @@ class HomeFragment : Fragment() {
     private lateinit var expenseAdapter: ExpenseAdapter
     private lateinit var expenseList: MutableList<Transaction>
     private var userCategoryList: MutableList<Category> = mutableListOf()
+    private lateinit var recently_added_loading: ImageView
 
     private val db = FirebaseFirestore.getInstance()
     private val currentUserUid: String? get() = FirebaseAuth.getInstance().currentUser?.uid
@@ -43,6 +45,7 @@ class HomeFragment : Fragment() {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         val view = binding.root
 
+        recently_added_loading = binding.recentlyAddedLoading
         val sessionManager = SessionManager(requireContext())
         val name = sessionManager.getName()
         binding.name.text = "Hi, ${name ?: "there"} 👋"
@@ -112,13 +115,17 @@ class HomeFragment : Fragment() {
 
     private fun setupExpenseRecyclerView() {
         expenseList = mutableListOf()
-        expenseAdapter = ExpenseAdapter(expenseList, userCategoryList)
+        expenseAdapter = ExpenseAdapter(requireContext(), expenseList, userCategoryList)
         binding.AddedExpensesList.layoutManager = LinearLayoutManager(requireContext())
         binding.AddedExpensesList.adapter = expenseAdapter
     }
 
     private fun fetchCurrentMonthExpenses() {
         val uid = currentUserUid ?: return
+
+        recently_added_loading.visibility = View.VISIBLE
+        Glide.with(this).asGif().load(R.drawable.recently_added_loading).into(recently_added_loading)
+
         val calendar = Calendar.getInstance()
 
         calendar.set(Calendar.DAY_OF_MONTH, 1)
@@ -144,9 +151,14 @@ class HomeFragment : Fragment() {
                     }
                 }
                 expenseAdapter.notifyDataSetChanged()
+
+                // Hide loading gif when done
+                recently_added_loading.visibility = View.GONE
             }
             .addOnFailureListener { e ->
                 Log.e("HomeFragment", "Failed to fetch expenses: ${e.message}")
+
+                recently_added_loading.visibility = View.GONE
             }
     }
 
@@ -164,11 +176,10 @@ class HomeFragment : Fragment() {
                     }
 
                     // Re-initialize adapter with updated category list
-                    expenseAdapter = ExpenseAdapter(expenseList, userCategoryList)
+                    expenseAdapter = ExpenseAdapter(requireContext(), expenseList, userCategoryList)
                     binding.AddedExpensesList.adapter = expenseAdapter
                     expenseAdapter.notifyDataSetChanged()
 
-                    // 🔁 Fetch expenses *after* categories are loaded
                     fetchCurrentMonthExpenses()
                 }
         }

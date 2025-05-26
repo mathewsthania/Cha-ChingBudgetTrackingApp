@@ -36,7 +36,7 @@
             android:layout_marginBottom="16dp"
             android:fontFamily="@font/fredoka_semibold"
             android:text="Dashboard"
-            android:textColor="@color/dashboard_blue"
+            android:textColor="@color/white"
             android:textSize="36sp" />
 
         <LinearLayout
@@ -84,119 +84,13 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Month Header BELOW TopNavBar -->
-    <LinearLayout
-        android:id="@+id/monthHeader"
-        android:layout_width="350dp"
-        android:layout_height="50dp"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginTop="18dp"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp"
-        android:background="@drawable/budget_section_shape"
-        app:layout_constraintTop_toBottomOf="@id/topNavBar"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <FrameLayout
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-            <ImageView
-                android:id="@+id/leftArrow"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/arrow_circle_black_left"
-                android:clickable="true"
-                android:focusable="true"
-                android:contentDescription="Left Arrow" />
-        </FrameLayout>
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <TextView
-            android:id="@+id/month_Header"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/fredoka_medium"
-            android:text="March"
-            android:textColor="#000"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <FrameLayout
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-            <ImageView
-                android:id="@+id/rightArrow"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_gravity="center"
-                android:src="@drawable/arrow_circle_black"
-                android:clickable="true"
-                android:focusable="true"
-                android:contentDescription="Right Arrow" />
-        </FrameLayout>
-    </LinearLayout>
-
-    <Space
-        android:id="@+id/spaceBelowMonthHeader"
-        android:layout_width="0dp"
-        android:layout_height="16dp"
-        app:layout_constraintTop_toBottomOf="@id/monthHeader"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
     <!-- Content Container BELOW Month Header -->
     <FrameLayout
         android:id="@+id/dashboard_content_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/spaceBelowMonthHeader"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- Floating Add MonthlyBudget Button -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/AddBudgetButton"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
-        android:visibility="gone"
-        android:layout_margin="20dp"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/home_add_expense_button_background"
-        android:clickable="true"
-        android:focusable="true"
-        android:contentDescription="Budget"
-        android:elevation="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/dashboard_content_container">
-
-        <LinearLayout
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:background="@drawable/plus_icon_white"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topNavBar" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -9,6 +9,8 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import com.example.chaching2.R
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
 
 class ProfileChangePasswordDialogFragment : DialogFragment() {
 
@@ -34,7 +36,7 @@ class ProfileChangePasswordDialogFragment : DialogFragment() {
         val confirmPasswordEditText = view.findViewById<EditText>(R.id.confirmPasswordEditText)
 
         // Find the buttons for "Save" and "Cancel"
-        val saveButton = view.findViewById<LinearLayout>(R.id.confirm_Button)  // Save button
+        val saveButton = view.findViewById<LinearLayout>(R.id.saveButton)  // Save button
         val cancelButton = view.findViewById<LinearLayout>(R.id.exit_Button)  // Cancel button
 
         // Handle Save button click
@@ -43,19 +45,33 @@ class ProfileChangePasswordDialogFragment : DialogFragment() {
             val newPassword = newPasswordEditText.text.toString()
             val confirmPassword = confirmPasswordEditText.text.toString()
 
-            // Validate the passwords
-            if (newPassword == confirmPassword) {
-                // Implement your logic to save the new password
-                // For example, you can call an API to update the password
+            val user = FirebaseAuth.getInstance().currentUser
 
-                // Simulate successful password change with a Toast
-                Toast.makeText(requireContext(), "Password successfully changed!", Toast.LENGTH_SHORT).show()
+            if (newPassword != confirmPassword) {
+                Toast.makeText(requireContext(), "Passwords do not match.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-                // Dismiss the dialog after saving
-                dismiss()
+            if (user != null && user.email != null) {
+                // Re-authenticate the user
+                val credential = EmailAuthProvider.getCredential(user.email!!, oldPassword)
+                user.reauthenticate(credential)
+                    .addOnSuccessListener {
+                        // Now update the password
+                        user.updatePassword(newPassword)
+                            .addOnSuccessListener {
+                                Toast.makeText(requireContext(), "Password successfully changed!", Toast.LENGTH_SHORT).show()
+                                dismiss()
+                            }
+                            .addOnFailureListener { e ->
+                                Toast.makeText(requireContext(), "Error: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(requireContext(), "Authentication failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
             } else {
-                // Show a Toast if the passwords do not match
-                Toast.makeText(requireContext(), "Passwords do not match. Please try again.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "User not authenticated.", Toast.LENGTH_SHORT).show()
             }
         }
 

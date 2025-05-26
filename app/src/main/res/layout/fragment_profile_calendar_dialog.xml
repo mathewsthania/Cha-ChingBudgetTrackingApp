@@ -27,54 +27,24 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/calendar_close_button_background_red" >
-
-                    <ImageView
-                        android:id="@+id/imageView37"
-                        android:layout_width="match_parent"
-                        android:layout_height="19dp"
-                        android:layout_gravity="center"
-                        app:srcCompat="@drawable/exit_icon_white" />
-                </LinearLayout>
-
-                <Space
-                    android:layout_width="90dp"
-                    android:layout_height="match_parent" />
+                android:orientation="horizontal"
+                android:layout_gravity="center">
 
                 <TextView
                     android:id="@+id/textView13"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/fredoka_medium"
                     android:text="Select Date "
+                    android:textSize="18sp"
                     android:textColor="#707070" />
 
-                <Space
-                    android:layout_width="60dp"
-                    android:layout_height="match_parent" />
-
-                <LinearLayout
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:background="@drawable/calendar_button_background_green" >
-
-                    <ImageView
-                        android:id="@+id/imageView38"
-                        android:layout_width="match_parent"
-                        android:layout_height="19dp"
-                        android:layout_gravity="center"
-                        app:srcCompat="@drawable/tick_icon_white" />
-                </LinearLayout>
             </LinearLayout>
 
             <CalendarView
                 android:id="@+id/calendarView"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="308dp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
