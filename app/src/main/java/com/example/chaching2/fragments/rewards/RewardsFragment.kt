@@ -1,5 +1,9 @@
 package com.example.chaching2.fragments.rewards
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -7,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import com.example.chaching2.R
+import java.util.Calendar
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -51,7 +56,20 @@ class RewardsFragment : Fragment() {
                 .commit()
         }
 
-        // 👉 Rewards popup logic
+        // notifications button
+        val notfications = view.findViewById<LinearLayout>(R.id.notificationButton)
+        notfications.setOnClickListener {
+            val dialog = ConfirmNotificationDialog()
+            dialog.listener = object : ConfirmNotificationDialog.ConfirmNotificationListener {
+                override fun onConfirmNotifcation() {
+                    enableNotifications()
+                }
+            }
+            dialog.show(parentFragmentManager, "ConfirmNotificationDialog")
+        }
+
+
+        // Rewards popup logic
         val rewardsLayout = view.findViewById<LinearLayout>(R.id.rewardsContainer)
         rewardsLayout.setOnClickListener {
             val dialog = RewardsDialogFragment()
@@ -60,6 +78,52 @@ class RewardsFragment : Fragment() {
 
 
         return view
+    }
+
+    private fun enableNotifications() {
+        scheduleNotification("Don't forget to add your expenses for today!", 20, 0) // 8 PM daily
+        scheduleNotification("Don't forget to add your income this week!", 10, 0, repeatWeekly = true)
+        scheduleNotification("You have rewards waiting for you!", 12, 0) // Noon daily
+    }
+
+    private fun scheduleNotification(message: String, hour: Int, minute: Int, repeatWeekly: Boolean = false) {
+        val intent = Intent(requireContext(), NotificationReceiver::class.java).apply {
+            putExtra("message", message)
+        }
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            requireContext(), message.hashCode(), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        /*val calendar = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (before(Calendar.getInstance())) add(Calendar.DAY_OF_MONTH, 1)
+        }*/
+
+        val calendar = Calendar.getInstance().apply {
+            add(Calendar.SECOND, 10) // set to trigger in 1 minute
+        }
+
+        val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (repeatWeekly) {
+            alarmManager.setRepeating(
+                AlarmManager.RTC_WAKEUP,
+                calendar.timeInMillis,
+                AlarmManager.INTERVAL_DAY * 7,
+                pendingIntent
+            )
+        } else {
+            alarmManager.setRepeating(
+                AlarmManager.RTC_WAKEUP,
+                calendar.timeInMillis,
+                AlarmManager.INTERVAL_DAY,
+                pendingIntent
+            )
+        }
     }
 
     companion object {

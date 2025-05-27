@@ -2,7 +2,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="170dp"
+    android:layout_height="190dp"
     android:layout_marginBottom="8dp"
     android:clipToOutline="true"
     android:background="@drawable/category_item_background_default">
@@ -26,7 +26,7 @@
             android:layout_height="wrap_content">
 
             <TextView
-                android:id="@+id/tvCategory"
+                android:id="@+id/budgetCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fredoka_medium"
@@ -61,7 +61,7 @@
             android:layout_height="10dp"/>
 
         <TextView
-            android:id="@+id/tvBudgetStatus"
+            android:id="@+id/budgetStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@android:color/black"
@@ -70,7 +70,7 @@
             />
 
         <TextView
-            android:id="@+id/tvMinAmount"
+            android:id="@+id/budgetMinAmount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fredoka_medium"
@@ -78,7 +78,7 @@
             android:text="Min Amount" />
 
         <TextView
-            android:id="@+id/tvMaxAmount"
+            android:id="@+id/budgetMaxAmount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fredoka_medium"
@@ -86,11 +86,19 @@
             android:text="Max Amount" />
 
         <TextView
-            android:id="@+id/tvDeadline"
+            android:id="@+id/budgetStartDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fredoka_medium"
             android:textSize="16sp"
-            android:text="Deadline" />
+            android:text="Start Date:" />
+
+        <TextView
+            android:id="@+id/budgetEndDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/fredoka_medium"
+            android:textSize="16sp"
+            android:text="End Date:" />
     </LinearLayout>
 </FrameLayout>

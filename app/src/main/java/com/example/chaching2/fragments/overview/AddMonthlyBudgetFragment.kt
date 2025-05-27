@@ -36,9 +36,13 @@ class AddMonthlyBudgetFragment : Fragment() {
     private lateinit var spinner: Spinner
     private lateinit var minInput: EditText
     private lateinit var maxInput: EditText
-    private lateinit var deadlineTextView: TextView
+    private lateinit var startDateTextView: TextView
+    private lateinit var endDateTextView: TextView
     private lateinit var backButton: ImageButton
     private lateinit var saveButton: Button
+
+    private var selectedStartDate: Long? = null
+    private var selectedEndDate: Long? = null
 
     private lateinit var viewModel: MonthlyBudgetViewModel
     private var selectedCategory: Pair<String?, String>? = null
@@ -90,8 +94,8 @@ class AddMonthlyBudgetFragment : Fragment() {
             else -> "R"
         }
 
-        minInput = view.findViewById(R.id.etMinAmount)
-        maxInput = view.findViewById(R.id.etMaxAmount)
+        minInput = view.findViewById(R.id.minAmount)
+        maxInput = view.findViewById(R.id.maxAmount)
 
         minInput.hint = "Min Amount ($currencySymbol)"
         maxInput.hint = "Max Amount ($currencySymbol)"
@@ -101,25 +105,52 @@ class AddMonthlyBudgetFragment : Fragment() {
 
         spinner = view.findViewById(R.id.spinnerCategory)
 
-        deadlineTextView = view.findViewById(R.id.tvDeadline)
+        startDateTextView = view.findViewById(R.id.selectStartDate)
+        endDateTextView = view.findViewById(R.id.selectEndDate)
+
         backButton = view.findViewById(R.id.BackToDashboardButton)
         saveButton = view.findViewById(R.id.btnSaveBudget)
 
         setupSpinner()
         loadCategories()
 
-        deadlineTextView.setOnClickListener {
+        startDateTextView.setOnClickListener {
             val calendar = Calendar.getInstance()
             DatePickerDialog(
                 requireContext(),
                 { _, year, month, dayOfMonth ->
-                    val selectedDate = "$dayOfMonth/${month + 1}/$year"
-                    deadlineTextView.text = selectedDate
-
                     val selectedCalendar = Calendar.getInstance()
                     selectedCalendar.set(year, month, dayOfMonth, 0, 0, 0)
                     selectedCalendar.set(Calendar.MILLISECOND, 0)
-                    selectedDeadline = selectedCalendar.timeInMillis
+                    selectedCalendar.set(Calendar.HOUR_OF_DAY, 0)
+                    selectedCalendar.set(Calendar.MINUTE, 0)
+                    selectedCalendar.set(Calendar.SECOND, 0)
+                    selectedCalendar.set(Calendar.MILLISECOND, 0)
+                    selectedStartDate = selectedCalendar.timeInMillis
+
+                    startDateTextView.text = "$dayOfMonth/${month + 1}/$year"
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            ).show()
+        }
+
+        endDateTextView.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            DatePickerDialog(
+                requireContext(),
+                { _, year, month, dayOfMonth ->
+                    val selectedCalendar = Calendar.getInstance()
+                    selectedCalendar.set(year, month, dayOfMonth, 0, 0, 0)
+                    selectedCalendar.set(Calendar.MILLISECOND, 0)
+                    selectedCalendar.set(Calendar.HOUR_OF_DAY, 0)
+                    selectedCalendar.set(Calendar.MINUTE, 0)
+                    selectedCalendar.set(Calendar.SECOND, 0)
+                    selectedCalendar.set(Calendar.MILLISECOND, 0)
+                    selectedEndDate = selectedCalendar.timeInMillis
+
+                    endDateTextView.text = "$dayOfMonth/${month + 1}/$year"
                 },
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH),
@@ -202,9 +233,23 @@ class AddMonthlyBudgetFragment : Fragment() {
         val min = minInput.text.toString().toDoubleOrNull() ?: 0.0
         val max = maxInput.text.toString().toDoubleOrNull() ?: 0.0
 
-        val deadline = selectedDeadline
-        if (deadline == null) {
-            Toast.makeText(requireContext(), "Please select a deadline date", Toast.LENGTH_SHORT).show()
+        val startDate = selectedStartDate
+        val endDate = selectedEndDate
+
+        if (startDate == null || endDate == null) {
+            Toast.makeText(requireContext(), "Please select both start and end dates", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (endDate < startDate) {
+            Toast.makeText(requireContext(), "End date cannot be before start date", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val diffDays = ((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1
+        Log.d("BudgetPeriod", "Start: $startDate, End: $endDate, Days: $diffDays")
+        if (diffDays != 30L) {
+            Toast.makeText(requireContext(), "Budget period must be exactly 30 days", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -225,7 +270,8 @@ class AddMonthlyBudgetFragment : Fragment() {
             categoryName = selectedCategory?.second,
             minAmount = min,
             maxAmount = max,
-            deadline = deadline
+            startDate = startDate,
+            endDate = endDate
         )
 
         val db = FirebaseFirestore.getInstance()

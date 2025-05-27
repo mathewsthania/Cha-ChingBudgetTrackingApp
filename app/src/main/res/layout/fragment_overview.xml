@@ -17,10 +17,18 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
             android:fontFamily="@font/fredoka_medium"
-            android:text="Expenses"
-            android:textColor="#000000"
-            android:textSize="18sp"
+            android:text="Monthly Expenses"
+            android:textColor="#C4E3FF"
+            android:textSize="24sp"
             android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnSelectPeriod"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:fontFamily="@font/fredoka_medium"
+            android:background="@drawable/category_item_background_default"
+            android:text="Select Period" />
 
         <!-- Donut Chart -->
         <com.github.mikephil.charting.charts.PieChart
@@ -30,16 +38,24 @@
             android:layout_marginTop="5dp"
             android:layout_marginBottom="25dp"/>
 
+        <LinearLayout
+            android:id="@+id/line1"
+            android:layout_width="450dp"
+            android:layout_height="30dp"
+            android:background="#C4E3FF"
+            android:orientation="vertical"/>
+
         <!-- Double Bar Graph 1 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:layout_marginBottom="8dp"
+            android:layout_gravity="center"
             android:fontFamily="@font/fredoka_medium"
-            android:text="Last 7 Days"
-            android:textColor="#000000"
-            android:textSize="18sp"
+            android:text="User progression in relation to goals"
+            android:textColor="#C4E3FF"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <com.github.mikephil.charting.charts.BarChart
@@ -49,24 +65,12 @@
             android:layout_marginTop="5dp"
             android:layout_marginBottom="25dp"/>
 
-        <!-- Normal Bar Graph -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="8dp"
-            android:fontFamily="@font/fredoka_medium"
-            android:text="Income vs Expense vs Money Left"
-            android:textColor="#000000"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.github.mikephil.charting.charts.BarChart
-            android:id="@+id/normalBarChart"
-            android:layout_width="match_parent"
-            android:layout_height="300dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginBottom="25dp"/>
+        <LinearLayout
+            android:id="@+id/line2"
+            android:layout_width="450dp"
+            android:layout_height="30dp"
+            android:background="#C4E3FF"
+            android:orientation="vertical"/>
 
         <!-- Double Bar Graph 2 -->
         <TextView
@@ -76,8 +80,8 @@
             android:layout_marginBottom="8dp"
             android:fontFamily="@font/fredoka_medium"
             android:text="Income vs Expenses"
-            android:textColor="#000000"
-            android:textSize="18sp"
+            android:textColor="#C4E3FF"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <com.github.mikephil.charting.charts.BarChart

@@ -131,7 +131,7 @@
                     android:id="@+id/textView2"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/fredoka_medium"
+                    android:fontFamily="@font/fredoka"
                     android:text="Categories"
                     android:textColor="@color/black"
                     android:textSize="28sp" />
@@ -163,19 +163,19 @@
                     android:layout_width="match_parent"
                     android:layout_height="30dp" />
 
-                <!-- The Recently Added Title -->
+                <!-- The Recently Added INCOME Title -->
                 <TextView
-                    android:id="@+id/RecentlyAdded"
+                    android:id="@+id/RecentlyAddedIncome"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/fredoka"
-                    android:text="Recently Added"
+                    android:text="Income"
                     android:textColor="@color/black"
                     android:textSize="28sp" />
 
-                <!-- The RecyclerView Placeholder for the List of Recently Added Expenses -->
+                <!-- The RecyclerView Placeholder for the Expenses Graph -->
                 <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/AddedExpensesList"
+                    android:id="@+id/AddedIncomeList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="8dp" />
@@ -191,20 +191,19 @@
                     android:layout_width="match_parent"
                     android:layout_height="30dp" />
 
-
-                <!-- The Recently Added Title -->
+                <!-- The Recently Added EXPENSES Title -->
                 <TextView
-                    android:id="@+id/ExpensesGraph"
+                    android:id="@+id/RecentlyAdded"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/fredoka"
-                    android:text="Expenses"
+                    android:text="Recently Added Expenses"
                     android:textColor="@color/black"
                     android:textSize="28sp" />
 
-                <!-- The RecyclerView Placeholder for the Expenses Graph -->
+                <!-- The RecyclerView Placeholder for the List of Recently Added Expenses -->
                 <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/ExpensesGraphList"
+                    android:id="@+id/AddedExpensesList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="8dp" />

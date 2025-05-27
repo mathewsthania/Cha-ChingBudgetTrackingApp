@@ -1,5 +1,9 @@
 package com.example.chaching2.activities
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.ImageView
@@ -208,4 +212,18 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.getDrawable(this, backgroundRes)
     }
 
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val name = "ChaChing Reminders"
+            val description = "Daily reminders for expenses, income, and rewards"
+            val importance = NotificationManager.IMPORTANCE_HIGH
+            val channel = NotificationChannel("cha_ching_channel", name, importance).apply {
+                this.description = description
+            }
+
+            val notificationManager: NotificationManager =
+                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
 }

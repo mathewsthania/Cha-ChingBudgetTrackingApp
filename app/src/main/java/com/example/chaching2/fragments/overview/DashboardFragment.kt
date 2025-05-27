@@ -27,11 +27,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         bubbleBudget = view.findViewById(R.id.bubble_budget)
         bubbleOverview = view.findViewById(R.id.bubble_overview)
 
-        val monthNames = arrayOf(
-            "January", "February", "March", "April", "May", "June",
-            "July", "August", "September", "October", "November", "December"
-        )
-
         // Initially show budget fragment and button
         highlightSelectedBubble(bubbleBudget)
         replaceFragment(BudgetFragment())
@@ -53,8 +48,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         bubbleBudget.setBackgroundResource(R.drawable.dashboard_bubble_unselected)
         bubbleOverview.setBackgroundResource(R.drawable.dashboard_bubble_unselected)
 
-        bubbleBudget.setTextColor(resources.getColor(R.color.dashboard_blue, null))
-        bubbleOverview.setTextColor(resources.getColor(R.color.dashboard_blue, null))
+        bubbleBudget.setTextColor(resources.getColor(R.color.white, null))
+        bubbleOverview.setTextColor(resources.getColor(R.color.white, null))
 
         // Highlight the selected one
         selectedBubble.setBackgroundResource(R.drawable.dashboard_bubble_selected)

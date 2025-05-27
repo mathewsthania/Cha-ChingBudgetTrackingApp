@@ -172,5 +172,4 @@ class BudgetFragment : Fragment(R.layout.fragment_budget) {
         val sharedPrefs = requireContext().getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
         return sharedPrefs.getString("currency", "R") ?: "R" // Default to "R"
     }
-
 }

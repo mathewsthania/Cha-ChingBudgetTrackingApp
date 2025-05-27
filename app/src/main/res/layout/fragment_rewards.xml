@@ -65,11 +65,14 @@
                     android:layout_height="match_parent" />
 
                 <LinearLayout
+                    android:id="@+id/notificationButton"
                     android:layout_width="20dp"
                     android:layout_height="25dp"
                     android:layout_gravity="center"
                     android:background="@drawable/notification_icon_black"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true">
 
                 </LinearLayout>
             </LinearLayout>

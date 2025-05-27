@@ -21,6 +21,7 @@ import java.util.*
 import android.os.Handler
 import android.util.Log
 import android.widget.ImageView
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 
@@ -30,6 +31,11 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var recentCategoryAdapter: RecentCategoryAdapter
+
+    private lateinit var incomeAdapter: IncomeAdapter
+    private lateinit var AddedIncomeList : RecyclerView
+
+    private val incomeList = mutableListOf<Transaction>()
     private lateinit var expenseAdapter: ExpenseAdapter
     private lateinit var expenseList: MutableList<Transaction>
     private var userCategoryList: MutableList<Category> = mutableListOf()
@@ -53,8 +59,10 @@ class HomeFragment : Fragment() {
         setupButtons()
         setupRecentCategoryRecyclerView()
         setupExpenseRecyclerView()
+        setupIncomeRecyclerView()
 
         fetchCurrentMonthExpenses()
+        fetchCurrentMonthIncome()
         fetchUserCategories()
 
         return view
@@ -62,6 +70,7 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
 
         val confettiGif = binding.confettiGif
 
@@ -120,6 +129,12 @@ class HomeFragment : Fragment() {
         binding.AddedExpensesList.adapter = expenseAdapter
     }
 
+    private fun setupIncomeRecyclerView() {
+        incomeAdapter = IncomeAdapter(requireContext(), incomeList, userCategoryList)
+        binding.AddedIncomeList.layoutManager = LinearLayoutManager(requireContext())
+        binding.AddedIncomeList.adapter = incomeAdapter
+    }
+
     private fun fetchCurrentMonthExpenses() {
         val uid = currentUserUid ?: return
 
@@ -158,6 +173,46 @@ class HomeFragment : Fragment() {
             .addOnFailureListener { e ->
                 Log.e("HomeFragment", "Failed to fetch expenses: ${e.message}")
 
+                recently_added_loading.visibility = View.GONE
+            }
+    }
+
+    private fun fetchCurrentMonthIncome() {
+        val uid = currentUserUid ?: return
+
+        recently_added_loading.visibility = View.VISIBLE
+        Glide.with(this).asGif().load(R.drawable.recently_added_loading).into(recently_added_loading)
+
+        val calendar = Calendar.getInstance()
+
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        val monthStart = calendar.timeInMillis
+
+        calendar.add(Calendar.MONTH, 1)
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        val monthEnd = calendar.timeInMillis
+
+        db.collection("transactions")
+            .document(uid)
+            .collection("user_transactions")
+            .whereGreaterThanOrEqualTo("date", monthStart)
+            .whereLessThan("date", monthEnd)
+            .orderBy("date", Query.Direction.DESCENDING)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                incomeList.clear()
+                for (document in querySnapshot.documents) {
+                    val transaction = document.toObject(Transaction::class.java)
+                    if (transaction != null && transaction.type == "Income") {
+                        incomeList.add(transaction)
+                    }
+                }
+                incomeAdapter.notifyDataSetChanged()
+
+                recently_added_loading.visibility = View.GONE
+            }
+            .addOnFailureListener { e ->
+                Log.e("HomeFragment", "Failed to fetch income: ${e.message}")
                 recently_added_loading.visibility = View.GONE
             }
     }

@@ -20,10 +20,11 @@ class BudgetAdapter(private val budgets: List<MonthlyBudget>,
 ): RecyclerView.Adapter<BudgetAdapter.BudgetViewHolder>() {
 
     inner class BudgetViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val category: TextView = itemView.findViewById(R.id.tvCategory)
-        val minAmount: TextView = itemView.findViewById(R.id.tvMinAmount)
-        val maxAmount: TextView = itemView.findViewById(R.id.tvMaxAmount)
-        val deadline: TextView = itemView.findViewById(R.id.tvDeadline)
+        val category: TextView = itemView.findViewById(R.id.budgetCategory)
+        val minAmount: TextView = itemView.findViewById(R.id.budgetMinAmount)
+        val maxAmount: TextView = itemView.findViewById(R.id.budgetMaxAmount)
+        val startDate: TextView = itemView.findViewById(R.id.budgetStartDate)
+        val endDate : TextView = itemView.findViewById(R.id.budgetEndDate)
         val btnDelete: ImageView = itemView.findViewById<ImageView>(R.id.btnDelete)
     }
 
@@ -41,8 +42,10 @@ class BudgetAdapter(private val budgets: List<MonthlyBudget>,
         holder.minAmount.text = "Min: ${CurrencyConverter.format(budget.minAmount, currency)}"
         holder.maxAmount.text = "Max: ${CurrencyConverter.format(budget.maxAmount, currency)}"
 
-        holder.deadline.text = "Deadline: " +
-                SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(budget.deadline))
+        val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+
+        holder.startDate.text = "Start: ${dateFormat.format(Date(budget.startDate))}"
+        holder.endDate.text = "End: ${dateFormat.format(Date(budget.endDate))}"
 
         holder.btnDelete.setOnClickListener {
             onDeleteClicked(budget)
@@ -52,7 +55,7 @@ class BudgetAdapter(private val budgets: List<MonthlyBudget>,
         val context = holder.itemView.context
         val currentTime = System.currentTimeMillis()
 
-        if (budget.deadline < currentTime) {
+        if (budget.endDate < currentTime) {
             overlay.setBackgroundColor(ContextCompat.getColor(context, R.color.budget_expired))
             overlay.alpha = 0.6f // Optional: make the red overlay semi-transparent
         } else {
