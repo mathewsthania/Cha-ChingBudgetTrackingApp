@@ -64,8 +64,21 @@ class BudgetFragment : Fragment(R.layout.fragment_budget) {
                     }
                 })
 
-                val total = budgetList.sumOf { it.minAmount + it.maxAmount }
-                totalBudgetAmountTextView.text = CurrencyConverter.format(total, currency)
+                val calendar = Calendar.getInstance()
+                val currentMonthName = SimpleDateFormat("MMMM", Locale.getDefault()).format(calendar.time)
+                val currentYear = calendar.get(Calendar.YEAR)
+
+                // Filter budgets for current month and year
+                val currentMonthBudgets = budgetList.filter { budget ->
+                    budget.month.equals(currentMonthName, ignoreCase = true) &&
+                            budget.year == currentYear.toString()
+                }
+
+                // Sum maxAmount only
+                val totalMaxAmount = currentMonthBudgets.sumOf { it.maxAmount }
+
+                // Format with currency converter
+                totalBudgetAmountTextView.text = CurrencyConverter.format(totalMaxAmount, currency)
 
                 BudgetAdapter = BudgetAdapter(budgetList.toMutableList(), { budget ->
                     showDeleteDialog(budget)

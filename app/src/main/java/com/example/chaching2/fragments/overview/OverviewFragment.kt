@@ -23,6 +23,8 @@ import com.github.mikephil.charting.data.*
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.animation.Easing
+import com.github.mikephil.charting.charts.CombinedChart
+import com.github.mikephil.charting.components.Legend
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
@@ -35,8 +37,10 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
 
     // CHARTS
     private lateinit var donutChart: PieChart
-    private lateinit var doubleBarChart1: BarChart
+    private lateinit var doubleBarChart1: CombinedChart
     private lateinit var doubleBarChart2: BarChart
+    private var selectedMonth: Int = Calendar.getInstance().get(Calendar.MONTH)
+    private var selectedYear: Int = Calendar.getInstance().get(Calendar.YEAR)
 
     private var _binding: FragmentOverviewBinding? = null
     private val binding get() = _binding!!
@@ -66,6 +70,7 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         val currentMonth = now.get(Calendar.MONTH)
         val currentYear = now.get(Calendar.YEAR)
 
+
         updateDonutChartForMonth(currentMonth, currentYear)
 
         val monthName = arrayOf(
@@ -83,7 +88,14 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         doubleBarChart1 = view.findViewById(R.id.doubleBarChart1)
         doubleBarChart2 = view.findViewById(R.id.doubleBarChart2)
 
-        setupDoubleBarChart1()
+        val monthNames = arrayOf(
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        )
+
+        val selectedMonthName = monthNames[selectedMonth]
+
+        setupUserProgressionChart(selectedMonthName,selectedYear.toString())
         setupDoubleBarChart2()
     }
 
@@ -273,126 +285,179 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
     }
 
 
-    private fun setupDoubleBarChart1() {
+    private fun setupUserProgressionChart(selectedMonth: String, selectedYear: String) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
         val db = FirebaseFirestore.getInstance()
         val typeface = ResourcesCompat.getFont(requireContext(), R.font.fredoka_medium)
 
-        // Set fonts for chart elements
+        // Set chart fonts
         doubleBarChart1.xAxis.typeface = typeface
         doubleBarChart1.axisLeft.typeface = typeface
         doubleBarChart1.axisRight.typeface = typeface
         doubleBarChart1.legend.typeface = typeface
 
-        val startOfMonth = Calendar.getInstance().apply {
-            set(Calendar.DAY_OF_MONTH, 1)
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.time
+        // Parse month name to start and end dates
+        val (startDate, endDate) = getMonthDateRange(selectedMonth, selectedYear)
 
+        // 1. Query user expenses for selected month
         db.collection("transactions")
             .document(userId)
             .collection("user_transactions")
             .whereEqualTo("type", "Expense")
-            .whereGreaterThanOrEqualTo("date", startOfMonth.time)
+            .whereGreaterThanOrEqualTo("date", startDate.time)
+            .whereLessThanOrEqualTo("date", endDate.time)
             .get()
             .addOnSuccessListener { snapshot ->
                 val actualMap = mutableMapOf<String, Float>()
-
                 for (doc in snapshot.documents) {
                     val category = doc.getString("categoryName") ?: continue
                     val amount = doc.getDouble("amount")?.toFloat() ?: continue
                     actualMap[category] = actualMap.getOrDefault(category, 0f) + amount
                 }
 
+                // 2. Query budgets for selected month/year
                 db.collection("monthly_budgets")
                     .document(userId)
                     .collection("budgets")
+                    .whereEqualTo("month", selectedMonth)
+                    .whereEqualTo("year", selectedYear)
                     .get()
                     .addOnSuccessListener { budgetSnap ->
                         val maxGoalMap = mutableMapOf<String, Float>()
                         val minGoalMap = mutableMapOf<String, Float>()
 
+                        var totalMaxAmount = 0f
+                        var totalMinAmount = 0f
+
                         for (doc in budgetSnap.documents) {
                             val category = doc.getString("categoryName") ?: continue
-                            val maxAmount = doc.getDouble("maxAmount")?.toFloat() ?: continue
+                            val maxAmount = doc.getDouble("maxAmount")?.toFloat() ?: 0f
                             val minAmount = doc.getDouble("minAmount")?.toFloat() ?: 0f
 
                             maxGoalMap[category] = maxAmount
                             minGoalMap[category] = minAmount
+
+                            totalMaxAmount += maxAmount
+                            totalMinAmount += minAmount
                         }
 
                         val allCategories = (actualMap.keys + maxGoalMap.keys + minGoalMap.keys).toSet().toList()
-                        val actualEntries = mutableListOf<BarEntry>()
-                        val maxGoalEntries = mutableListOf<BarEntry>()
-                        val minGoalEntries = mutableListOf<BarEntry>()
 
-                        allCategories.forEachIndexed { index, category ->
-                            actualEntries.add(BarEntry(index.toFloat(), actualMap.getOrDefault(category, 0f)))
-                            maxGoalEntries.add(BarEntry(index.toFloat(), maxGoalMap.getOrDefault(category, 0f)))
-                            minGoalEntries.add(BarEntry(index.toFloat(), minGoalMap.getOrDefault(category, 0f)))
+                        // Bar entries for actual spending
+                        val actualEntries = allCategories.mapIndexed { i, cat ->
+                            BarEntry(i.toFloat(), actualMap.getOrDefault(cat, 0f))
                         }
 
+                        // Flat lines across all categories using totalMaxAmount
+                        val maxGoalEntries = (-1..allCategories.size).map { i ->
+                            Entry(i.toFloat(), totalMaxAmount)
+                        }
+
+                        val minGoalEntries = (-1..allCategories.size).map { i ->
+                            Entry(i.toFloat(), totalMinAmount)
+                        }
+
+                        // Create DataSets
                         val actualDataSet = BarDataSet(actualEntries, "Actual Spending").apply {
-                            setColor(Color.parseColor("#FF78BB")) // pink
-                            setDrawValues(true)
+                            color = Color.parseColor("#FF78BB") // pink
                             valueTypeface = typeface
-                        }
-
-                        val maxGoalDataSet = BarDataSet(maxGoalEntries, "Max Budget Goal").apply {
-                            setColor(Color.parseColor("#9CED9C")) // green
                             setDrawValues(true)
+                        }
+
+                        val maxGoalDataSet = LineDataSet(maxGoalEntries, "Total Max Budget Goal").apply {
+                            color = Color.parseColor("#00C853") // green
+                            lineWidth = 2f
+                            setDrawCircles(false)
                             valueTypeface = typeface
+                            mode = LineDataSet.Mode.HORIZONTAL_BEZIER
                         }
 
-                        val minGoalDataSet = BarDataSet(minGoalEntries, "Min Budget Goal").apply {
-                            setColor(Color.parseColor("#87CEFA")) // light blue
-                            setDrawValues(true)
+                        val minGoalDataSet = LineDataSet(minGoalEntries, "Total Min Budget Goal").apply {
+                            color = Color.parseColor("#87CEFA") // light blue
+                            lineWidth = 2f
+                            setDrawCircles(false)
                             valueTypeface = typeface
+                            mode = LineDataSet.Mode.HORIZONTAL_BEZIER
                         }
 
-                        val data = BarData(actualDataSet, maxGoalDataSet, minGoalDataSet).apply {
-                            barWidth = 0.2f
+                        val barData = BarData(actualDataSet).apply { barWidth = 0.5f }
+                        val lineData = LineData(maxGoalDataSet, minGoalDataSet)
+
+                        val combinedData = CombinedData().apply {
+                            setData(barData)
+                            setData(lineData)
                         }
 
-                        doubleBarChart1.data = data
+                        doubleBarChart1.apply {
+                            data = combinedData
 
-                        // Rounded bars renderer
-                        doubleBarChart1.renderer = RoundedBarChartRenderer(
-                            doubleBarChart1,
-                            doubleBarChart1.animator,
-                            doubleBarChart1.viewPortHandler
-                        )
+                            val categoryCount = allCategories.size
 
-                        doubleBarChart1.xAxis.apply {
-                            valueFormatter = IndexAxisValueFormatter(allCategories)
-                            position = XAxis.XAxisPosition.BOTTOM
-                            granularity = 1f
-                            setDrawGridLines(false)
-                            labelRotationAngle = -45f
+                            // Needed spacing (half a bar on each side)
+                            val xAxisMin = -0.5f
+                            val xAxisMax = categoryCount - 0.5f
+
+                            doubleBarChart1.xAxis.axisMinimum = xAxisMin
+                            doubleBarChart1.xAxis.axisMaximum = xAxisMax
+
+                            xAxis.apply {
+                                valueFormatter = IndexAxisValueFormatter(allCategories)
+                                position = XAxis.XAxisPosition.BOTTOM
+                                granularity = 1f
+                                setDrawGridLines(false)
+                                labelRotationAngle = -45f
+                            }
+
+                            axisLeft.axisMinimum = 0f
+                            axisRight.isEnabled = false
+                            description.isEnabled = false
+
+                            extraBottomOffset = 60f
+
+                            legend.apply {
+                                verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
+                                horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+                                orientation = Legend.LegendOrientation.HORIZONTAL
+                                setDrawInside(false)
+                                yOffset = 10f
+                            }
+
+                            // Adjust Y-axis max
+                            axisLeft.axisMaximum = maxOf(
+                                actualMap.values.maxOrNull() ?: 0f,
+                                totalMaxAmount,
+                                totalMinAmount
+                            ) * 1.1f
+
+                            invalidate()
                         }
-
-                        val groupSpace = 0.2f
-                        val barSpace = 0.03f
-                        val groupCount = allCategories.size
-
-                        doubleBarChart1.xAxis.axisMinimum = 0f
-                        doubleBarChart1.xAxis.axisMaximum = 0f + data.getGroupWidth(groupSpace, barSpace) * groupCount
-                        doubleBarChart1.groupBars(0f, groupSpace, barSpace)
-
-                        doubleBarChart1.legend.yOffset = 20f
-                        doubleBarChart1.axisLeft.axisMinimum = 0f
-                        doubleBarChart1.axisRight.isEnabled = false
-                        doubleBarChart1.description.isEnabled = false
-                        doubleBarChart1.invalidate()
                     }
             }
             .addOnFailureListener { e ->
                 Log.e("FirestoreError", "Error loading chart data", e)
                 Toast.makeText(requireContext(), "Failed to load chart data", Toast.LENGTH_SHORT).show()
             }
+    }
+
+    // Helper to get start/end date of the selected month
+    private fun getMonthDateRange(monthName: String, yearString: String): Pair<Date, Date> {
+        val sdf = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+        val date = sdf.parse("$monthName $yearString") ?: Date()
+
+        val calendar = Calendar.getInstance()
+        calendar.time = date
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val startDate = calendar.time
+
+        calendar.add(Calendar.MONTH, 1)
+        calendar.add(Calendar.MILLISECOND, -1)
+        val endDate = calendar.time
+
+        return startDate to endDate
     }
 
     private fun setupDoubleBarChart2() {
@@ -432,16 +497,27 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                     else if (type == "Expense") expenseTotal += amount
                 }
 
-                val incomeEntries = listOf(BarEntry(0f, incomeTotal))
-                val expenseEntries = listOf(BarEntry(1f, expenseTotal))
+                val entries = listOf(
+                    BarEntry(0f, incomeTotal),
+                    BarEntry(1f, expenseTotal)
+                )
 
-                val incomeDataSet = BarDataSet(incomeEntries, "Income").apply {
-                    color = Color.parseColor("#9CED9C") // green
+                val dataSet = BarDataSet(entries, "").apply {
+                    setColors(Color.parseColor("#9CED9C"), Color.parseColor("#D62515"))
+                    valueTypeface = typeface
+                    setDrawValues(true)
+                }
+
+                val incomeEntry = BarEntry(0f, incomeTotal)
+                val expenseEntry = BarEntry(1f, expenseTotal)
+
+                val incomeDataSet = BarDataSet(listOf(incomeEntry), "Income").apply {
+                    color = Color.parseColor("#9CED9C")
                     valueTypeface = typeface
                 }
 
-                val expenseDataSet = BarDataSet(expenseEntries, "Expense").apply {
-                    color = Color.parseColor("#D62515") // red
+                val expenseDataSet = BarDataSet(listOf(expenseEntry), "Expense").apply {
+                    color = Color.parseColor("#D62515")
                     valueTypeface = typeface
                 }
 
@@ -449,12 +525,8 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                     barWidth = 0.4f
                 }
 
+
                 doubleBarChart2.data = data
-                doubleBarChart2.renderer = RoundedBarChartRenderer(
-                    doubleBarChart2,
-                    doubleBarChart2.animator,
-                    doubleBarChart2.viewPortHandler
-                )
 
                 doubleBarChart2.xAxis.apply {
                     valueFormatter = IndexAxisValueFormatter(listOf("Income", "Expense"))
@@ -472,17 +544,25 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
 
                 doubleBarChart2.axisRight.isEnabled = false
                 doubleBarChart2.description.isEnabled = false
-                doubleBarChart2.legend.typeface = typeface
 
+                doubleBarChart2.legend.apply {
+                    typeface = typeface
+                    verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
+                    horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+                    orientation = Legend.LegendOrientation.HORIZONTAL
+                    setDrawInside(false)
+                    yOffset = 10f
+                }
+
+                doubleBarChart2.extraBottomOffset = 30f
                 doubleBarChart2.xAxis.axisMinimum = -0.5f
-                doubleBarChart2.xAxis.axisMaximum = 2f
-                doubleBarChart2.groupBars(0f, 0.3f, 0.05f)
+                doubleBarChart2.xAxis.axisMaximum = 1.5f
 
                 doubleBarChart2.invalidate()
             }
             .addOnFailureListener { e ->
                 Log.e("FirestoreError", "Failed to load Income vs Expense chart", e)
-                Toast.makeText(requireContext(), "Failed to load Income vs Expense chart", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Failed to load chart", Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -578,4 +658,5 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         super.onDestroyView()
         _binding = null
     }
+
 }

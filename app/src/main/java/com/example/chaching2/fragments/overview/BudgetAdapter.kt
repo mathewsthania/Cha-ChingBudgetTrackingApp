@@ -23,8 +23,8 @@ class BudgetAdapter(private val budgets: List<MonthlyBudget>,
         val category: TextView = itemView.findViewById(R.id.budgetCategory)
         val minAmount: TextView = itemView.findViewById(R.id.budgetMinAmount)
         val maxAmount: TextView = itemView.findViewById(R.id.budgetMaxAmount)
-        val startDate: TextView = itemView.findViewById(R.id.budgetStartDate)
-        val endDate : TextView = itemView.findViewById(R.id.budgetEndDate)
+        val month: TextView = itemView.findViewById(R.id.budgetMonth)
+        val year : TextView = itemView.findViewById(R.id.budgetYear)
         val btnDelete: ImageView = itemView.findViewById<ImageView>(R.id.btnDelete)
     }
 
@@ -42,10 +42,11 @@ class BudgetAdapter(private val budgets: List<MonthlyBudget>,
         holder.minAmount.text = "Min: ${CurrencyConverter.format(budget.minAmount, currency)}"
         holder.maxAmount.text = "Max: ${CurrencyConverter.format(budget.maxAmount, currency)}"
 
-        val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+        val monthFormat = SimpleDateFormat("MMMM", Locale.getDefault())
+        val yearFormat = SimpleDateFormat("yyyy", Locale.getDefault())
 
-        holder.startDate.text = "Start: ${dateFormat.format(Date(budget.startDate))}"
-        holder.endDate.text = "End: ${dateFormat.format(Date(budget.endDate))}"
+        holder.month.text = budget.month
+        holder.year.text = budget.year
 
         holder.btnDelete.setOnClickListener {
             onDeleteClicked(budget)
@@ -53,11 +54,34 @@ class BudgetAdapter(private val budgets: List<MonthlyBudget>,
 
         val overlay = holder.itemView.findViewById<View>(R.id.backgroundOverlay)
         val context = holder.itemView.context
-        val currentTime = System.currentTimeMillis()
 
-        if (budget.endDate < currentTime) {
+// Get current month and year
+        val calendar = java.util.Calendar.getInstance()
+        val currentMonth = calendar.getDisplayName(
+            java.util.Calendar.MONTH,
+            java.util.Calendar.LONG,
+            Locale.getDefault()
+        ) ?: ""
+        val currentYear = calendar.get(java.util.Calendar.YEAR).toString()
+
+// Compare year and month
+        val isExpired = when {
+            budget.year.toInt() < currentYear.toInt() -> true
+            budget.year.toInt() == currentYear.toInt() -> {
+
+                val months = listOf(
+                    "January", "February", "March", "April", "May", "June",
+                    "July", "August", "September", "October", "November", "December"
+                )
+                months.indexOf(budget.month) < months.indexOf(currentMonth)
+            }
+
+            else -> false
+        }
+
+        if (isExpired) {
             overlay.setBackgroundColor(ContextCompat.getColor(context, R.color.budget_expired))
-            overlay.alpha = 0.6f // Optional: make the red overlay semi-transparent
+            overlay.alpha = 0.6f
         } else {
             overlay.setBackgroundColor(ContextCompat.getColor(context, android.R.color.transparent))
         }

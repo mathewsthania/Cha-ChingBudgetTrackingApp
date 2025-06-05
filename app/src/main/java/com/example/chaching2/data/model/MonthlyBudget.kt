@@ -33,10 +33,10 @@ data class MonthlyBudget(
     var minAmount: Double = 0.0,
     var maxAmount: Double = 0.0,
 
-    var startDate: Long = 0L, // Store as timestamp
-    var endDate: Long  = 0L,
+    val month: String = "",
+    val year: String = "",
     val currency: String? = null
 ) {
     // Firebase requires a no-arg constructor
-    constructor() : this(0, 0, "","", null, null, 0.0, 0.0, 0L, 0L, null)
+    constructor() : this(0, 0, "","", null, null, 0.0, 0.0, "", "", null)
 }

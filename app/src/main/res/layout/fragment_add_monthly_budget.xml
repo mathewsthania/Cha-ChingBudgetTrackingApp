@@ -178,7 +178,7 @@
                 android:layout_height="wrap_content"
                 android:paddingLeft="20dp"
                 android:fontFamily="@font/fredoka"
-                android:text="Start Date:"
+                android:text="Select a Month"
                 android:textSize="20sp"
                 android:textStyle="normal" />
 
@@ -186,60 +186,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="5dp" />
 
-            <LinearLayout
-                android:layout_width="357dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
-                android:background="@drawable/monthly_budget_input_background"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/selectStartDate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Select Start Date"
-                    android:padding="12dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:textColor="@android:color/black"
-                    android:gravity="center_vertical" />
-
-            </LinearLayout>
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="30dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
+            <Spinner
+                android:id="@+id/monthSpinner"
+                android:layout_width="360dp"
                 android:layout_height="wrap_content"
-                android:paddingLeft="20dp"
-                android:fontFamily="@font/fredoka"
-                android:text="End Date:"
-                android:textSize="20sp"
-                android:textStyle="normal" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="5dp" />
-
-            <LinearLayout
-                android:layout_width="357dp"
-                android:layout_height="50dp"
+                android:background="@drawable/category_item_background_default"
+                android:padding="15dp"
                 android:layout_gravity="center"
-                android:background="@drawable/monthly_budget_input_background"
-                android:orientation="horizontal">
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/selectEndDate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Select Start Date"
-                    android:padding="12dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:textColor="@android:color/black"
-                    android:gravity="center_vertical" />
-
-            </LinearLayout>
+                android:spinnerMode="dropdown" />
 
             <Space
                 android:layout_width="match_parent"

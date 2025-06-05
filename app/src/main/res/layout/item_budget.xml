@@ -2,7 +2,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="190dp"
+    android:layout_height="180dp"
     android:layout_marginBottom="8dp"
     android:clipToOutline="true"
     android:background="@drawable/category_item_background_default">
@@ -33,7 +33,7 @@
                 android:textColor="@color/white"
                 android:text="Category"
                 android:textStyle="bold"
-                android:textSize="20sp"
+                android:textSize="24sp"
                 android:layout_gravity="start" />
 
             <ImageView
@@ -47,7 +47,7 @@
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="10dp"/>
+            android:layout_height="5dp"/>
 
         <LinearLayout
             android:id="@+id/expenseLine"
@@ -58,23 +58,14 @@
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="10dp"/>
-
-        <TextView
-            android:id="@+id/budgetStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@android:color/black"
-            android:fontFamily="@font/fredoka_semibold"
-            android:layout_marginTop="4dp"
-            />
+            android:layout_height="20dp"/>
 
         <TextView
             android:id="@+id/budgetMinAmount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fredoka_medium"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:text="Min Amount" />
 
         <TextView
@@ -82,23 +73,35 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/fredoka_medium"
-            android:textSize="16sp"
+            android:textSize="18sp"
             android:text="Max Amount" />
 
-        <TextView
-            android:id="@+id/budgetStartDate"
+        <!-- Horizontal layout for Month and Year -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/fredoka_medium"
-            android:textSize="16sp"
-            android:text="Start Date:" />
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp"
+            android:gravity="start"
+            android:layout_marginBottom="8dp"
+            android:weightSum="2">
 
-        <TextView
-            android:id="@+id/budgetEndDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/fredoka_medium"
-            android:textSize="16sp"
-            android:text="End Date:" />
+            <TextView
+                android:id="@+id/budgetMonth"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/fredoka_semibold"
+                android:textSize="18sp"
+                android:text=""
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/budgetYear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/fredoka_semibold"
+                android:textSize="18sp"
+                android:text="" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

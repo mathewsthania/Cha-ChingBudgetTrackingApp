@@ -224,7 +224,7 @@
                     android:background="@drawable/blue_rounded_button"
                     app:cornerRadius="14dp" />
 
-                <!-- 👇 Added searchTriggerLayout block -->
+                <!--Added searchTriggerLayout block -->
                 <LinearLayout
                     android:id="@+id/searchTriggerLayout"
                     android:layout_width="match_parent"

@@ -10,7 +10,7 @@
         android:id="@+id/budgetsHeading"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Total Budget Amount:"
+        android:text="Current Monthly Budget:"
         android:fontFamily="@font/fredoka_bold"
         android:textStyle="bold"
         android:textSize="28sp"
@@ -20,7 +20,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Subheading: "Current Budgets:" -->
+    <!-- Subheading: "Total Budget Amount:" -->
     <TextView
         android:id="@+id/TotalBudgetAmount"
         android:layout_width="wrap_content"

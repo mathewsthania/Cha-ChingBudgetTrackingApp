@@ -36,13 +36,13 @@ class AddMonthlyBudgetFragment : Fragment() {
     private lateinit var spinner: Spinner
     private lateinit var minInput: EditText
     private lateinit var maxInput: EditText
-    private lateinit var startDateTextView: TextView
-    private lateinit var endDateTextView: TextView
+
+    private lateinit var monthSpinner: Spinner
+    private var selectedMonthIndex: Int = -1
+
     private lateinit var backButton: ImageButton
     private lateinit var saveButton: Button
 
-    private var selectedStartDate: Long? = null
-    private var selectedEndDate: Long? = null
 
     private lateinit var viewModel: MonthlyBudgetViewModel
     private var selectedCategory: Pair<String?, String>? = null
@@ -50,7 +50,6 @@ class AddMonthlyBudgetFragment : Fragment() {
     private var firebaseUid: String? = null
     private var localUserId: Long = -1L
 
-    private var selectedDeadline: Long? = null
 
     private val userCategories = mutableListOf<Pair<String?, String>>()
     private lateinit var categoryAdapter: ArrayAdapter<String>
@@ -105,57 +104,41 @@ class AddMonthlyBudgetFragment : Fragment() {
 
         spinner = view.findViewById(R.id.spinnerCategory)
 
-        startDateTextView = view.findViewById(R.id.selectStartDate)
-        endDateTextView = view.findViewById(R.id.selectEndDate)
-
         backButton = view.findViewById(R.id.BackToDashboardButton)
         saveButton = view.findViewById(R.id.btnSaveBudget)
 
         setupSpinner()
         loadCategories()
 
-        startDateTextView.setOnClickListener {
-            val calendar = Calendar.getInstance()
-            DatePickerDialog(
-                requireContext(),
-                { _, year, month, dayOfMonth ->
-                    val selectedCalendar = Calendar.getInstance()
-                    selectedCalendar.set(year, month, dayOfMonth, 0, 0, 0)
-                    selectedCalendar.set(Calendar.MILLISECOND, 0)
-                    selectedCalendar.set(Calendar.HOUR_OF_DAY, 0)
-                    selectedCalendar.set(Calendar.MINUTE, 0)
-                    selectedCalendar.set(Calendar.SECOND, 0)
-                    selectedCalendar.set(Calendar.MILLISECOND, 0)
-                    selectedStartDate = selectedCalendar.timeInMillis
+        monthSpinner = view.findViewById(R.id.monthSpinner)
 
-                    startDateTextView.text = "$dayOfMonth/${month + 1}/$year"
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-            ).show()
-        }
+        val months = listOf(
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        )
 
-        endDateTextView.setOnClickListener {
-            val calendar = Calendar.getInstance()
-            DatePickerDialog(
-                requireContext(),
-                { _, year, month, dayOfMonth ->
-                    val selectedCalendar = Calendar.getInstance()
-                    selectedCalendar.set(year, month, dayOfMonth, 0, 0, 0)
-                    selectedCalendar.set(Calendar.MILLISECOND, 0)
-                    selectedCalendar.set(Calendar.HOUR_OF_DAY, 0)
-                    selectedCalendar.set(Calendar.MINUTE, 0)
-                    selectedCalendar.set(Calendar.SECOND, 0)
-                    selectedCalendar.set(Calendar.MILLISECOND, 0)
-                    selectedEndDate = selectedCalendar.timeInMillis
+        val monthAdapter =
+            ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, months)
+        monthAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        monthSpinner.adapter = monthAdapter
 
-                    endDateTextView.text = "$dayOfMonth/${month + 1}/$year"
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-            ).show()
+        // Set current month as default
+        val currentMonth = Calendar.getInstance().get(Calendar.MONTH)
+        monthSpinner.setSelection(currentMonth)
+
+        monthSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                selectedMonthIndex = position
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                selectedMonthIndex = -1
+            }
         }
 
         saveButton.setOnClickListener {
@@ -173,12 +156,18 @@ class AddMonthlyBudgetFragment : Fragment() {
     }
 
     private fun setupSpinner() {
-        categoryAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, mutableListOf())
+        categoryAdapter =
+            ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, mutableListOf())
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinner.adapter = categoryAdapter
 
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+            override fun onItemSelected(
+                parent: AdapterView<*>,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
                 selectedCategory = userCategories[position]
             }
 
@@ -225,31 +214,26 @@ class AddMonthlyBudgetFragment : Fragment() {
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Failed to load categories: ", e)
-                Toast.makeText(requireContext(), "Failed to load user categories", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    "Failed to load user categories",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
     }
+
 
     private fun saveBudget() {
         val min = minInput.text.toString().toDoubleOrNull() ?: 0.0
         val max = maxInput.text.toString().toDoubleOrNull() ?: 0.0
 
-        val startDate = selectedStartDate
-        val endDate = selectedEndDate
-
-        if (startDate == null || endDate == null) {
-            Toast.makeText(requireContext(), "Please select both start and end dates", Toast.LENGTH_SHORT).show()
+        if (selectedCategory == null) {
+            Toast.makeText(requireContext(), "Please select a category", Toast.LENGTH_SHORT).show()
             return
         }
 
-        if (endDate < startDate) {
-            Toast.makeText(requireContext(), "End date cannot be before start date", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val diffDays = ((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1
-        Log.d("BudgetPeriod", "Start: $startDate, End: $endDate, Days: $diffDays")
-        if (diffDays != 30L) {
-            Toast.makeText(requireContext(), "Budget period must be exactly 30 days", Toast.LENGTH_SHORT).show()
+        if (selectedMonthIndex == -1) {
+            Toast.makeText(requireContext(), "Please select a month", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -263,6 +247,13 @@ class AddMonthlyBudgetFragment : Fragment() {
             return
         }
 
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val monthName = monthSpinner.selectedItem.toString()
+
+        val sessionManager = SessionManager(requireContext())
+        val currencyCode = sessionManager.getCurrency()
+
         val budget = MonthlyBudget(
             userId = localUserId,
             uid = firebaseUid ?: "",
@@ -270,29 +261,32 @@ class AddMonthlyBudgetFragment : Fragment() {
             categoryName = selectedCategory?.second,
             minAmount = min,
             maxAmount = max,
-            startDate = startDate,
-            endDate = endDate
+            month = monthName,
+            year = year.toString(),
+            currency = currencyCode
         )
 
         val db = FirebaseFirestore.getInstance()
 
-        firebaseUid?.let { uid ->
-            val budgetRef = db.collection("monthly_budgets")
-                .document(uid)
-                .collection("budgets")
-                .document() // auto-generate ID
+        val budgetRef = db.collection("monthly_budgets")
+            .document(firebaseUid!!)
+            .collection("budgets")
+            .document() // auto-ID
 
-            budgetRef.set(budget)
-                .addOnSuccessListener {
-                    Toast.makeText(requireContext(), "Budget saved", Toast.LENGTH_SHORT).show()
-                    (requireActivity() as? MainActivity)?.apply {
-                        setUpNavigation()
-                        setSelectedTab(NavBarTabs.OVERVIEW)
-                    }
+        budgetRef.set(budget)
+            .addOnSuccessListener {
+                Toast.makeText(requireContext(), "Budget saved", Toast.LENGTH_SHORT).show()
+                (requireActivity() as? MainActivity)?.apply {
+                    setUpNavigation()
+                    setSelectedTab(NavBarTabs.OVERVIEW)
                 }
-                .addOnFailureListener { e ->
-                    Toast.makeText(requireContext(), "Failed to save budget: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
-        }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(
+                    requireContext(),
+                    "Failed to save budget: ${e.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
     }
 }
