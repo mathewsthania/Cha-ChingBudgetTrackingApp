@@ -45,6 +45,10 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
     private var _binding: FragmentOverviewBinding? = null
     private val binding get() = _binding!!
 
+    private var isCustomDateRange = false
+    private var customStartDate: Date? = null
+    private var customEndDate: Date? = null
+
     private var startDate: Calendar = Calendar.getInstance()
     private var endDate: Calendar = Calendar.getInstance()
 
@@ -83,7 +87,7 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         showOverCharts(view)
     }
 
-    private fun showOverCharts(view: View){
+    private fun showOverCharts(view: View) {
         donutChart = view.findViewById(R.id.donutChart)
         doubleBarChart1 = view.findViewById(R.id.doubleBarChart1)
         doubleBarChart2 = view.findViewById(R.id.doubleBarChart2)
@@ -95,8 +99,17 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
 
         val selectedMonthName = monthNames[selectedMonth]
 
-        setupUserProgressionChart(selectedMonthName,selectedYear.toString())
-        setupDoubleBarChart2()
+        if (!isCustomDateRange) {
+            // Apply filter using selected month
+            updateDonutChartForMonth(selectedMonth, selectedYear)
+            updateUserProgressionChartForMonth(selectedMonthName, selectedYear.toString())
+            updateDoubleBarChart2ForMonth(selectedMonth, selectedYear)
+        } else {
+            // Apply filter using custom period (already stored in startDate and endDate)
+            updateDonutChartForPeriod(startDate.time, endDate.time)
+            updateUserProgressionChartForPeriod(startDate.time, endDate.time)
+            updateDoubleBarChart2ForPeriod(startDate.time, endDate.time)
+        }
     }
 
     private fun updateDonutChartForMonth(month: Int, year: Int) {
@@ -285,10 +298,16 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
     }
 
 
-    private fun setupUserProgressionChart(selectedMonth: String, selectedYear: String) {
+    private fun updateUserProgressionChartForPeriod(start: Date, end: Date) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
         val db = FirebaseFirestore.getInstance()
         val typeface = ResourcesCompat.getFont(requireContext(), R.font.fredoka_medium)
+
+        // Derive month and year strings
+        val cal = Calendar.getInstance()
+        cal.time = start
+        val monthName = SimpleDateFormat("MMMM", Locale.getDefault()).format(cal.time)
+        val yearString = cal.get(Calendar.YEAR).toString()
 
         // Set chart fonts
         doubleBarChart1.xAxis.typeface = typeface
@@ -296,16 +315,13 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         doubleBarChart1.axisRight.typeface = typeface
         doubleBarChart1.legend.typeface = typeface
 
-        // Parse month name to start and end dates
-        val (startDate, endDate) = getMonthDateRange(selectedMonth, selectedYear)
-
-        // 1. Query user expenses for selected month
+        // 1. Fetch actual expenses
         db.collection("transactions")
             .document(userId)
             .collection("user_transactions")
             .whereEqualTo("type", "Expense")
-            .whereGreaterThanOrEqualTo("date", startDate.time)
-            .whereLessThanOrEqualTo("date", endDate.time)
+            .whereGreaterThanOrEqualTo("date", start.time)
+            .whereLessThanOrEqualTo("date", end.time)
             .get()
             .addOnSuccessListener { snapshot ->
                 val actualMap = mutableMapOf<String, Float>()
@@ -315,17 +331,16 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                     actualMap[category] = actualMap.getOrDefault(category, 0f) + amount
                 }
 
-                // 2. Query budgets for selected month/year
+                // 2. Fetch budget data for same month/year
                 db.collection("monthly_budgets")
                     .document(userId)
                     .collection("budgets")
-                    .whereEqualTo("month", selectedMonth)
-                    .whereEqualTo("year", selectedYear)
+                    .whereEqualTo("month", monthName)
+                    .whereEqualTo("year", yearString)
                     .get()
                     .addOnSuccessListener { budgetSnap ->
                         val maxGoalMap = mutableMapOf<String, Float>()
                         val minGoalMap = mutableMapOf<String, Float>()
-
                         var totalMaxAmount = 0f
                         var totalMinAmount = 0f
 
@@ -336,47 +351,41 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
 
                             maxGoalMap[category] = maxAmount
                             minGoalMap[category] = minAmount
-
                             totalMaxAmount += maxAmount
                             totalMinAmount += minAmount
                         }
 
                         val allCategories = (actualMap.keys + maxGoalMap.keys + minGoalMap.keys).toSet().toList()
 
-                        // Bar entries for actual spending
                         val actualEntries = allCategories.mapIndexed { i, cat ->
                             BarEntry(i.toFloat(), actualMap.getOrDefault(cat, 0f))
                         }
 
-                        // Flat lines across all categories using totalMaxAmount
-                        val maxGoalEntries = (-1..allCategories.size).map { i ->
+                        val maxGoalEntries = listOf(Entry(-0.5f, totalMaxAmount)) + allCategories.indices.map { i ->
                             Entry(i.toFloat(), totalMaxAmount)
                         }
-
-                        val minGoalEntries = (-1..allCategories.size).map { i ->
+                        val minGoalEntries = listOf(Entry(-0.5f, totalMinAmount)) + allCategories.indices.map { i ->
                             Entry(i.toFloat(), totalMinAmount)
                         }
 
-                        // Create DataSets
                         val actualDataSet = BarDataSet(actualEntries, "Actual Spending").apply {
-                            color = Color.parseColor("#FF78BB") // pink
+                            color = Color.parseColor("#FF78BB")
                             valueTypeface = typeface
-                            setDrawValues(true)
                         }
 
                         val maxGoalDataSet = LineDataSet(maxGoalEntries, "Total Max Budget Goal").apply {
-                            color = Color.parseColor("#00C853") // green
-                            lineWidth = 2f
+                            color = Color.parseColor("#00C853")
                             setDrawCircles(false)
                             valueTypeface = typeface
+                            lineWidth = 2f
                             mode = LineDataSet.Mode.HORIZONTAL_BEZIER
                         }
 
                         val minGoalDataSet = LineDataSet(minGoalEntries, "Total Min Budget Goal").apply {
-                            color = Color.parseColor("#87CEFA") // light blue
-                            lineWidth = 2f
+                            color = Color.parseColor("#87CEFA")
                             setDrawCircles(false)
                             valueTypeface = typeface
+                            lineWidth = 2f
                             mode = LineDataSet.Mode.HORIZONTAL_BEZIER
                         }
 
@@ -391,15 +400,6 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                         doubleBarChart1.apply {
                             data = combinedData
 
-                            val categoryCount = allCategories.size
-
-                            // Needed spacing (half a bar on each side)
-                            val xAxisMin = -0.5f
-                            val xAxisMax = categoryCount - 0.5f
-
-                            doubleBarChart1.xAxis.axisMinimum = xAxisMin
-                            doubleBarChart1.xAxis.axisMaximum = xAxisMax
-
                             xAxis.apply {
                                 valueFormatter = IndexAxisValueFormatter(allCategories)
                                 position = XAxis.XAxisPosition.BOTTOM
@@ -409,9 +409,14 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                             }
 
                             axisLeft.axisMinimum = 0f
+                            axisLeft.axisMaximum = maxOf(
+                                actualMap.values.maxOrNull() ?: 0f,
+                                totalMaxAmount,
+                                totalMinAmount
+                            ) * 1.1f
+
                             axisRight.isEnabled = false
                             description.isEnabled = false
-
                             extraBottomOffset = 60f
 
                             legend.apply {
@@ -422,20 +427,11 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                                 yOffset = 10f
                             }
 
-                            // Adjust Y-axis max
-                            axisLeft.axisMaximum = maxOf(
-                                actualMap.values.maxOrNull() ?: 0f,
-                                totalMaxAmount,
-                                totalMinAmount
-                            ) * 1.1f
-
+                            xAxis.axisMinimum = -0.5f
+                            xAxis.axisMaximum = allCategories.size - 0.5f
                             invalidate()
                         }
                     }
-            }
-            .addOnFailureListener { e ->
-                Log.e("FirestoreError", "Error loading chart data", e)
-                Toast.makeText(requireContext(), "Failed to load chart data", Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -460,31 +456,16 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         return startDate to endDate
     }
 
-    private fun setupDoubleBarChart2() {
+    private fun updateDoubleBarChart2ForPeriod(start: Date, end: Date) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
         val db = FirebaseFirestore.getInstance()
         var typeface = ResourcesCompat.getFont(requireContext(), R.font.fredoka_medium)
 
-        val calendar = Calendar.getInstance()
-        calendar.set(Calendar.DAY_OF_MONTH, 1)
-        calendar.set(Calendar.HOUR_OF_DAY, 0)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        val startOfMonth = calendar.time.time
-
-        calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH))
-        calendar.set(Calendar.HOUR_OF_DAY, 23)
-        calendar.set(Calendar.MINUTE, 59)
-        calendar.set(Calendar.SECOND, 59)
-        calendar.set(Calendar.MILLISECOND, 999)
-        val endOfMonth = calendar.time.time
-
         db.collection("transactions")
             .document(userId)
             .collection("user_transactions")
-            .whereGreaterThanOrEqualTo("date", startOfMonth)
-            .whereLessThanOrEqualTo("date", endOfMonth)
+            .whereGreaterThanOrEqualTo("date", start.time)
+            .whereLessThanOrEqualTo("date", end.time)
             .get()
             .addOnSuccessListener { snapshot ->
                 var incomeTotal = 0f
@@ -521,48 +502,47 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                     valueTypeface = typeface
                 }
 
-                val data = BarData(incomeDataSet, expenseDataSet).apply {
+                val barData = BarData(incomeDataSet, expenseDataSet).apply {
                     barWidth = 0.4f
                 }
 
+                doubleBarChart2.apply {
+                    data = barData
 
-                doubleBarChart2.data = data
+                    xAxis.apply {
+                        valueFormatter = IndexAxisValueFormatter(listOf("Income", "Expense"))
+                        position = XAxis.XAxisPosition.BOTTOM
+                        granularity = 1f
+                        setDrawGridLines(false)
+                        textSize = 12f
+                        typeface = typeface
+                        axisMinimum = -0.5f
+                        axisMaximum = 1.5f
+                    }
 
-                doubleBarChart2.xAxis.apply {
-                    valueFormatter = IndexAxisValueFormatter(listOf("Income", "Expense"))
-                    position = XAxis.XAxisPosition.BOTTOM
-                    granularity = 1f
-                    setDrawGridLines(false)
-                    textSize = 12f
-                    typeface = typeface
+                    axisLeft.apply {
+                        axisMinimum = 0f
+                        typeface = typeface
+                    }
+
+                    axisRight.isEnabled = false
+                    description.isEnabled = false
+                    extraBottomOffset = 30f
+
+                    legend.apply {
+                        typeface = typeface
+                        verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
+                        horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+                        orientation = Legend.LegendOrientation.HORIZONTAL
+                        setDrawInside(false)
+                        yOffset = 10f
+                    }
+
+                    invalidate()
                 }
-
-                doubleBarChart2.axisLeft.apply {
-                    axisMinimum = 0f
-                    typeface = typeface
-                }
-
-                doubleBarChart2.axisRight.isEnabled = false
-                doubleBarChart2.description.isEnabled = false
-
-                doubleBarChart2.legend.apply {
-                    typeface = typeface
-                    verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
-                    horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
-                    orientation = Legend.LegendOrientation.HORIZONTAL
-                    setDrawInside(false)
-                    yOffset = 10f
-                }
-
-                doubleBarChart2.extraBottomOffset = 30f
-                doubleBarChart2.xAxis.axisMinimum = -0.5f
-                doubleBarChart2.xAxis.axisMaximum = 1.5f
-
-                doubleBarChart2.invalidate()
             }
-            .addOnFailureListener { e ->
-                Log.e("FirestoreError", "Failed to load Income vs Expense chart", e)
-                Toast.makeText(requireContext(), "Failed to load chart", Toast.LENGTH_SHORT).show()
+            .addOnFailureListener {
+                Toast.makeText(requireContext(), "Failed to load income/expense data", Toast.LENGTH_SHORT).show()
             }
     }
 
@@ -594,10 +574,17 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
             .setPositiveButton("OK") { _, _ ->
                 val selectedMonth = monthPicker.value
                 val selectedYear = yearPicker.value
-                updateDonutChartForMonth(selectedMonth, selectedYear)
 
-                // Update the button text
+                this.selectedMonth = selectedMonth
+                this.selectedYear = selectedYear
+                isCustomDateRange = false // <-- Important to switch mode
+
                 val monthName = monthPicker.displayedValues[selectedMonth]
+
+                updateDonutChartForMonth(selectedMonth, selectedYear)
+                updateUserProgressionChartForMonth(monthName, selectedYear.toString())
+                updateDoubleBarChart2ForMonth(selectedMonth, selectedYear)
+
                 binding.btnSelectPeriod.text = "$monthName $selectedYear"
             }
             .setNegativeButton("Cancel", null)
@@ -631,6 +618,8 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                 }
 
                 updateDonutChartForPeriod(startDate.time, endDate.time)
+                updateUserProgressionChartForPeriod(startDate.time, endDate.time)
+                updateDoubleBarChart2ForPeriod(startDate.time, endDate.time)
                 updateDateRangeButtonText()
 
             }, endDate.get(Calendar.YEAR), endDate.get(Calendar.MONTH), endDate.get(Calendar.DAY_OF_MONTH)).show()
@@ -638,6 +627,27 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         }, startDate.get(Calendar.YEAR), startDate.get(Calendar.MONTH), startDate.get(Calendar.DAY_OF_MONTH)).show()
     }
 
+    private fun updateDoubleBarChart2ForMonth(month: Int, year: Int) {
+        val calendar = Calendar.getInstance()
+        calendar.set(year, month, 1, 0, 0, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val start = calendar.time
+
+        calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH))
+        calendar.set(Calendar.HOUR_OF_DAY, 23)
+        calendar.set(Calendar.MINUTE, 59)
+        calendar.set(Calendar.SECOND, 59)
+        calendar.set(Calendar.MILLISECOND, 999)
+        val end = calendar.time
+
+        updateDoubleBarChart2ForPeriod(start, end)
+    }
+
+
+    private fun updateUserProgressionChartForMonth(monthName: String, yearString: String) {
+        val (startDate, endDate) = getMonthDateRange(monthName, yearString)
+        updateUserProgressionChartForPeriod(startDate, endDate)
+    }
 
     val defaultCategoryColors = mapOf(
         "Food & Groceries" to Color.parseColor("#FFCBE5"),

@@ -86,7 +86,7 @@
 
                 <Space
                     android:layout_width="match_parent"
-                    android:layout_height="40dp" />
+                    android:layout_height="30dp" />
 
                 <!-- The Search Bar on the Home Page -->
                 <LinearLayout
@@ -124,7 +124,75 @@
 
                 <Space
                     android:layout_width="match_parent"
-                    android:layout_height="40dp" />
+                    android:layout_height="20dp" />
+
+                <LinearLayout
+                    android:id="@+id/budgetProgressContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:gravity="center">
+
+                    <!-- Labels -->
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingBottom="4dp">
+
+                        <TextView
+                            android:id="@+id/tvMinGoal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="MIN GOAL"
+                            android:fontFamily="@font/fredoka_semibold"
+                            android:textColor="#915cff"
+                            android:textStyle="bold"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvMaxGoal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="MAX GOAL"
+                            android:fontFamily="@font/fredoka_semibold"
+                            android:textColor="#915cff"
+                            android:textStyle="bold"
+                            android:textSize="14sp"
+                            android:layout_alignParentEnd="true" />
+                    </RelativeLayout>
+
+                    <!-- Progress background -->
+                    <FrameLayout
+                        android:id="@+id/progressBarBackground"
+                        android:layout_width="330dp"
+                        android:layout_height="33dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/progress_bar_rounded_blue"
+                        android:clipChildren="false">
+
+                        <View
+                            android:id="@+id/progressExpense"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="start"
+                            android:background="@drawable/progress_bar_rounded" />
+
+                        <TextView
+                            android:id="@+id/tvExpenseLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:fontFamily="@font/fredoka_semibold"
+                            android:gravity="center"
+                            android:padding="4dp"
+                            android:text="R 0.00"
+                            android:textColor="#915cff"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </FrameLayout>
+                </LinearLayout>
 
                 <!-- The Category Title -->
                 <TextView
@@ -236,13 +304,10 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <ImageView
-        android:id="@+id/confettiGif"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:layout_centerInParent="true"
-        />
-
+    <nl.dionsegijn.konfetti.xml.KonfettiView
+        android:id="@+id/konfettiView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center" />
 </FrameLayout>
     <!-- ******************************************************** End of File ******************************************************** -->

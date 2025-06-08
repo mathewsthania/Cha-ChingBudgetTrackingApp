@@ -85,6 +85,10 @@
         android:layout_gravity="center"
         android:orientation="vertical">
 
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="20dp" />
+
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -95,550 +99,135 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" >
 
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="140dp"
+                        android:orientation="vertical"
+                        android:background="@drawable/home_category_background_green"
+                        android:padding="16dp"
+                        android:gravity="center">
+
+                        <LinearLayout
+                            android:layout_width="340dp"
+                            android:layout_height="140dp"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                android:id="@+id/currentLevel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="start"
+                                android:fontFamily="@font/fredoka_regular"
+                                android:text="Your current level"
+                                android:textColor="#8B8B8B" />
+
+                            <Space
+                                android:layout_width="match_parent"
+                                android:layout_height="8dp" />
+
+                            <!-- Level Labels -->
+                            <RelativeLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:paddingBottom="4dp">
+
+                                <TextView
+                                    android:id="@+id/levelLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/fredoka_medium"
+                                    android:text="Level 1"
+                                    android:textColor="@color/black"
+                                    android:textSize="20sp" />
+
+                                <!-- Points Label -->
+                                <TextView
+                                    android:id="@+id/levelPointsLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_alignParentEnd="true"
+                                    android:layout_marginTop="4dp"
+                                    android:fontFamily="@font/fredoka_medium"
+                                    android:gravity="center"
+                                    android:text="50 / 100 points"
+                                    android:textColor="@color/black"
+                                    android:textSize="14sp" />
+                            </RelativeLayout>
+
+                            <!-- Progress bar -->
+                            <FrameLayout
+                                android:id="@+id/progressBarBackground"
+                                android:layout_width="match_parent"
+                                android:layout_height="15dp"
+                                android:layout_marginTop="8dp"
+                                android:layout_marginBottom="4dp"
+                                android:background="@drawable/progress_bar_background_level"
+                                android:clipChildren="false">
+
+                                <View
+                                    android:id="@+id/progressLevel"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_gravity="start"
+                                    android:background="@drawable/progress_bar_rounded_yellow" />
+                            </FrameLayout>
+
+                            <Space
+                                android:layout_width="match_parent"
+                                android:layout_height="8dp" />
+
+                            <TextView
+                                android:id="@+id/tvNextLevel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="start"
+                                android:fontFamily="@font/fredoka_regular"
+                                android:text="Next: Level 2"
+                                android:textColor="#8B8B8B"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
                 <Space
                     android:layout_width="match_parent"
-                    android:layout_height="25dp" />
+                    android:layout_height="12dp" />
 
                 <LinearLayout
+                    android:id="@+id/streakContainer"
                     android:layout_width="match_parent"
-                    android:layout_height="130dp"
-                    android:orientation="vertical"
-                    android:background="@drawable/home_category_background_green">
+                    android:layout_height="60dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="10dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/nav_bubble_orange">
 
                     <Space
-                        android:layout_width="match_parent"
-                        android:layout_height="5dp" />
+                        android:layout_width="60dp"
+                        android:layout_height="match_parent"/>
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <ImageView
+                        android:id="@+id/streakIcon"
+                        android:layout_width="45dp"
+                        android:layout_height="45dp"
+                        android:layout_marginEnd="15dp"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:id="@+id/streakText"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <Space
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView13"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Your current level"
-                            android:textColor="#8B8B8B" />
-                    </LinearLayout>
-
-                    <Space
-                        android:layout_width="match_parent"
-                        android:layout_height="5dp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <Space
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView14"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka_medium"
-                            android:text="Level 1"
-                            android:textColor="@color/black"
-                            android:textSize="20sp" />
-
-                        <Space
-                            android:layout_width="180dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView15"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka_medium"
-                            android:text="650 points"
-                            android:textColor="@color/black"/>
-                    </LinearLayout>
-                    <Space
-                        android:layout_width="match_parent"
-                        android:layout_height="15dp" />
-
-                    <LinearLayout
-                        android:layout_width="310dp"
-                        android:layout_height="10dp"
-                        android:layout_gravity="center"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="150dp"
-                            android:layout_height="match_parent"
-                            android:orientation="vertical"
-                            android:background="@drawable/rewards_progressbar_background_yellow">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="160dp"
-                            android:layout_height="match_parent"
-                            android:orientation="vertical"
-                            android:background="@drawable/rewards_progressbar_background_grey">
-
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <Space
-                        android:layout_width="match_parent"
-                        android:layout_height="5dp" />
-
-                    <LinearLayout
-                        android:layout_width="310dp"
-                        android:layout_height="15dp"
-                        android:layout_gravity="center"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/textView16"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="LEVEL 1"
-                            android:textColor="#8B8B8B" />
-
-                        <Space
-                            android:layout_width="206dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView17"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="LEVEL 2"
-                            android:textColor="#8B8B8B" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:orientation="horizontal">
-
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <Space
-                        android:layout_width="match_parent"
-                        android:layout_height="10dp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="15dp"
-                        android:orientation="horizontal">
-
-                        <Space
-                            android:layout_width="17dp"
-                            android:layout_height="match_parent"/>
-
-                        <TextView
-                            android:id="@+id/textView18"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="Earn 350 points to unlock Level 2 benefits!"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
+                        android:text="5-Day Streak"
+                        android:textColor="@color/category_item_text_orange"
+                        android:textSize="22sp"
+                        android:fontFamily="@font/fredoka_semibold" />
                 </LinearLayout>
 
                 <Space
                     android:layout_width="match_parent"
-                    android:layout_height="30dp" />
-
-                <TextView
-                    android:id="@+id/textView19"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/fredoka_medium"
-                    android:text="Level milestones "
-                    android:textColor="@color/black"
-                    android:textSize="20sp" />
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="25dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="30dp"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="15dp"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="26dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="15dp"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_progressbar_background_darkgrey"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="1pt" />
-
-                            <LinearLayout
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_progressbar_background_white"
-                                android:orientation="vertical">
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="25dp"
-                            android:layout_height="5dp"
-                            android:layout_gravity="center"
-                            android:background="#8B8B8B"
-                            android:orientation="vertical">
-
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal">
-
-                        <Space
-                            android:layout_width="28dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView20"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="10"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-
-                        <Space
-                            android:layout_width="28dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView21"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="20"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-
-                        <Space
-                            android:layout_width="27dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView22"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="30"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-
-                        <Space
-                            android:layout_width="27dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView23"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="40"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-
-                        <Space
-                            android:layout_width="28dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView24"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="50"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-
-                        <Space
-                            android:layout_width="27dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView25"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="60"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-
-                        <Space
-                            android:layout_width="27dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView26"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="70"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-
-                        <Space
-                            android:layout_width="28dp"
-                            android:layout_height="match_parent" />
-
-                        <TextView
-                            android:id="@+id/textView27"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/fredoka"
-                            android:text="80"
-                            android:textColor="@color/black"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                </LinearLayout>
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="30dp" />
+                    android:layout_height="26dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

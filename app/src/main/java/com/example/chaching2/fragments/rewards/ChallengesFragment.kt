@@ -2,83 +2,119 @@ package com.example.chaching2.fragments.rewards
 
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.chaching2.R
+import com.example.chaching2.data.model.MonthlyChallenge
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import java.util.*
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [ChallengesFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class ChallengesFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
+    private lateinit var recyclerView: RecyclerView
+    private val db = FirebaseFirestore.getInstance()
+    private val uid = FirebaseAuth.getInstance().currentUser?.uid
+
+    private lateinit var adapter: MonthlyChallengesAdapter
+    private val challenges = mutableListOf<MonthlyChallenge>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val view = inflater.inflate(R.layout.fragment_challenges, container, false)
-
-        // Making the Arrow Button on the Challenges Page Clickable
-
-        // Finding the Arrow Button Layout and set an Onclick Listener to it so that it can redirect back to the Rewards Page
-        val backButton = view.findViewById<LinearLayout>(R.id.challengesArrowButton)
-        backButton.setOnClickListener {
-            // Navigate back to Rewards Fragment
-            val fragment = RewardsFragment()
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .commit()
-        }
-
-        // Finding the Claim Challenges Points Button Layout and set an Onclick Listener to it so that it can redirect back to
-        // the Challenges Page
-        val claimPointsButton = view.findViewById<LinearLayout>(R.id.claimChallengePointsButton)
-        claimPointsButton.setOnClickListener {
-            // Navigate back to Challenge Dialog Fragment
-            val dialog = ChallengesDialogFragment()
-            dialog.show(parentFragmentManager, "ChallengesDialog")
-        }
-
-        return view
+        return inflater.inflate(R.layout.fragment_challenges, container, false)
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment ChallengesFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            ChallengesFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        recyclerView = view.findViewById(R.id.challengesRecyclerView)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
+        val spacingPx = (24 * resources.displayMetrics.density).toInt()
+        recyclerView.addItemDecoration(VerticalSpaceItemDecoration(spacingPx))
+
+        adapter = MonthlyChallengesAdapter(challenges)
+        recyclerView.adapter = adapter
+
+        loadMonthlyChallenges()
+
+        val backButton = view.findViewById<LinearLayout>(R.id.challengesArrowButton)
+        backButton.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, RewardsFragment())
+                .commit()
+        }
+    }
+
+    private fun loadMonthlyChallenges() {
+        if (uid == null) {
+            Toast.makeText(requireContext(), "User not logged in", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH) + 1
+        val yearMonth = "$year${String.format("%02d", month)}"
+
+        val tempChallenges = listOf(
+            MonthlyChallenge(
+                "Add Your First Transaction",
+                "completedChallenges.first_transaction_$yearMonth"
+            ),
+            MonthlyChallenge(
+                "Add Income for the Month",
+                "completedChallenges.add_income_$yearMonth"
+            ),
+            MonthlyChallenge(
+                "Add a Custom Category",
+                "completedChallenges.custom_category_added_$yearMonth"
+            ),
+            MonthlyChallenge(
+                "Add a Monthly Budget",
+                "completedChallenges.add_monthly_budget_$yearMonth"
+            ),
+            MonthlyChallenge(
+                "3-Day No Spend Streak",
+                "completedChallenges.zero_spend_streak_$yearMonth"
+            ),
+            MonthlyChallenge("7-Day Login Streak", "completedChallenges.streak_7_days_$yearMonth"),
+            MonthlyChallenge(
+                "14-Day Login Streak",
+                "completedChallenges.streak_14_days_$yearMonth"
+            ),
+            MonthlyChallenge("Add 5 Expenses", "completedChallenges.add_5_expenses_$yearMonth")
+        )
+
+        val rewardsRef = db.collection("users").document(uid)
+            .collection("rewards").document("progress")
+
+        rewardsRef.addSnapshotListener { doc, error ->
+            if (error != null || doc == null || !doc.exists()) {
+                Toast.makeText(requireContext(), "Failed to load challenges", Toast.LENGTH_SHORT)
+                    .show()
+                return@addSnapshotListener
             }
+
+            val dataMap = doc.data ?: emptyMap()
+
+            tempChallenges.forEach {
+                it.isCompleted = dataMap[it.keyPrefix] == true
+                Log.d("ChallengeCheck", "Key: ${it.keyPrefix}, Completed: ${it.isCompleted}")
+            }
+
+            challenges.clear()
+            challenges.addAll(tempChallenges)
+            adapter.notifyDataSetChanged()
+        }
     }
 }

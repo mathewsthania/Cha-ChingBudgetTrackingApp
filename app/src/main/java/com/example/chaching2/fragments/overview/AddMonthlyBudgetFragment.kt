@@ -26,8 +26,10 @@ import com.example.chaching2.data.repository.MonthlyBudgetRepository
 import com.example.chaching2.data.viewmodel.MonthlyBudgetViewModel
 import com.example.chaching2.data.viewmodel.MonthlyBudgetViewModelFactory
 import com.example.chaching2.fragments.authentication.SessionManager
+import com.example.chaching2.fragments.home.calculateLevel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import java.util.Calendar
 import kotlin.jvm.java
 
@@ -276,6 +278,9 @@ class AddMonthlyBudgetFragment : Fragment() {
         budgetRef.set(budget)
             .addOnSuccessListener {
                 Toast.makeText(requireContext(), "Budget saved", Toast.LENGTH_SHORT).show()
+
+                completeChallengeIfFirstBudgetAdded(firebaseUid!!)
+
                 (requireActivity() as? MainActivity)?.apply {
                     setUpNavigation()
                     setSelectedTab(NavBarTabs.OVERVIEW)
@@ -288,5 +293,36 @@ class AddMonthlyBudgetFragment : Fragment() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
+    }
+
+    private fun completeChallengeIfFirstBudgetAdded(uid: String) {
+        val calendar = Calendar.getInstance()
+        val yearMonth = "${calendar.get(Calendar.YEAR)}${String.format("%02d", calendar.get(Calendar.MONTH) + 1)}"
+        val challengeKey = "completedChallenges.add_monthly_budget_$yearMonth"
+
+        val rewardsRef = FirebaseFirestore.getInstance()
+            .collection("users").document(uid)
+            .collection("rewards").document("progress")
+
+        rewardsRef.get().addOnSuccessListener { doc ->
+            val data = doc.data ?: emptyMap<String, Any>()
+            val alreadyDone = data[challengeKey] as? Boolean ?: false
+
+            if (!alreadyDone) {
+                val currentPoints = (data["points"] as? Long) ?: 0L
+                val newPoints = currentPoints + 25
+                val newLevel = calculateLevel(newPoints)
+
+                val updates = mapOf(
+                    "points" to newPoints,
+                    "level" to newLevel,
+                    challengeKey to true
+                )
+
+                rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                    Toast.makeText(requireContext(), "🎯 Monthly budget challenge complete! +25 points", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 }

@@ -1,25 +1,43 @@
 package com.example.chaching2.activities
 
+import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.LayoutInflater
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import android.view.View
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.core.content.ContentProviderCompat.requireContext
+import com.bumptech.glide.Glide
 import com.example.chaching2.R
+import com.example.chaching2.data.model.UserStreak
 import com.example.chaching2.fragments.overview.DashboardFragment
 import com.example.chaching2.fragments.authentication.SignInFragment
 import com.example.chaching2.fragments.authentication.WelcomePageFragment
 import com.example.chaching2.fragments.home.HomeFragment
 import com.example.chaching2.fragments.profile.ProfileFragment
 import com.example.chaching2.fragments.rewards.RewardsFragment
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Calendar
+import java.util.Locale
+
 
 /** The MainActivity is the central and the only activity in the app.
  * It hosts all the fragments.
@@ -28,18 +46,20 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : AppCompatActivity() {
 
+    private var mediaPlayer: MediaPlayer? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         //method used to clear local firestore cache
-        FirebaseFirestore.getInstance().clearPersistence()
+        /*FirebaseFirestore.getInstance().clearPersistence()
             .addOnSuccessListener {
                 Log.d("Firestore", "Local persistence cache cleared")
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Failed to clear cache", e)
-            }
+            }*/
 
         // loads shared preferences to determine the users state
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
@@ -53,10 +73,17 @@ class MainActivity : AppCompatActivity() {
                 .replace(R.id.fragment_container, WelcomePageFragment())
                 .commit()
         } else if (isLoggedIn) {
+            val userId = FirebaseAuth.getInstance().currentUser?.uid
+            if (userId != null) {
+                updateUserStreak(userId)
+                checkZeroSpendStreakChallenge(userId)
+            }
+
             // if user is just logging in, it shows the home page + the navigation bar
             setUpNavigation()
             setSelectedTab(NavBarTabs.HOME)
             showNavigation(show = true)
+
         } else {
             // if the user is not logged in, it will show the sign-in Page
             supportFragmentManager.beginTransaction()
@@ -224,6 +251,251 @@ class MainActivity : AppCompatActivity() {
             val notificationManager: NotificationManager =
                 getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun showStreakDialog(streakCount: Int) {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.streak_dialog, null)
+        val streakText = dialogView.findViewById<TextView>(R.id.streakText)
+        val streakGif = dialogView.findViewById<ImageView>(R.id.streakGif)
+
+        // Set GIF using Glide
+        Glide.with(this)
+            .asGif()
+            .load(R.drawable.streak)
+            .into(streakGif)
+
+        streakText.text = "$streakCount DAY STREAK!🔥"
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        // Start sound
+        mediaPlayer = MediaPlayer.create(this, R.raw.streak_sound)
+        mediaPlayer?.isLooping = true
+        mediaPlayer?.start()
+
+        // Stop sound on dismiss
+        dialog.setOnDismissListener {
+            mediaPlayer?.let {
+                if (it.isPlaying) {
+                    it.stop()
+                    it.release()
+                }
+            }
+            mediaPlayer = null
+        }
+
+        dialog.show()
+
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.50).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    private fun updateUserStreak(userId: String) {
+        val streakRef = FirebaseFirestore.getInstance()
+            .collection("user_streaks")
+            .document(userId)
+
+        streakRef.get().addOnSuccessListener { document ->
+            val today = LocalDate.now()
+            val todayStr = today.toString()
+
+            var currentStreak = 0
+            var lastDateStr = ""
+
+            if (document.exists()) {
+                currentStreak = document.getLong("currentStreak")?.toInt() ?: 0
+                lastDateStr = document.getString("lastUpdated") ?: ""
+            }
+
+            val yesterday = today.minusDays(1)
+            val lastUpdated = if (lastDateStr.isNotEmpty()) LocalDate.parse(lastDateStr) else null
+
+            if (lastUpdated != today) {
+                currentStreak = if (lastUpdated == yesterday) {
+                    currentStreak + 1
+                } else {
+                    1
+                }
+
+                val streakData = UserStreak(
+                    currentStreak = currentStreak,
+                    lastUpdated = todayStr
+                )
+
+                streakRef.set(streakData).addOnSuccessListener {
+                    showStreakDialog(currentStreak)
+
+                    if (currentStreak >= 7) {
+                        checkSevenDayStreakChallenge(userId)
+                    }
+                    if (currentStreak >= 14) {
+                        checkFourteenDayStreakChallenge(userId)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun checkSevenDayStreakChallenge(uid: String) {
+        val db = FirebaseFirestore.getInstance()
+        val now = Calendar.getInstance()
+        val yearMonth = "${now.get(Calendar.YEAR)}${String.format("%02d", now.get(Calendar.MONTH) + 1)}"
+        val challengeKey = "completedChallenges.streak_7_days_$yearMonth"
+
+        val rewardsRef = db.collection("users").document(uid)
+            .collection("rewards").document("progress")
+
+        rewardsRef.get().addOnSuccessListener { doc ->
+            val data = doc.data ?: emptyMap<String, Any>()
+            val alreadyCompleted = data[challengeKey] as? Boolean ?: false
+
+            if (!alreadyCompleted) {
+                val currentPoints = (data["points"] as? Long) ?: 0L
+                val newPoints = currentPoints + 25
+                val newLevel = com.example.chaching2.fragments.home.calculateLevel(newPoints)
+
+                val updates = mapOf(
+                    "points" to newPoints,
+                    "level" to newLevel,
+                    challengeKey to true
+                )
+
+                rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                    if (!this@MainActivity.isFinishing) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "🔥 7-day streak challenge completed! +25 points",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun checkFourteenDayStreakChallenge(uid: String) {
+        val db = FirebaseFirestore.getInstance()
+        val now = Calendar.getInstance()
+        val yearMonth = "${now.get(Calendar.YEAR)}${String.format("%02d", now.get(Calendar.MONTH) + 1)}"
+        val challengeKey = "completedChallenges.streak_14_days_$yearMonth"
+
+        val streakRef = db.collection("user_streaks").document(uid)
+        val rewardsRef = db.collection("users").document(uid)
+            .collection("rewards").document("progress")
+
+        streakRef.get().addOnSuccessListener { streakDoc ->
+            val currentStreak = streakDoc.getLong("currentStreak")?.toInt() ?: 0
+
+            if (currentStreak >= 14) {
+                rewardsRef.get().addOnSuccessListener { rewardDoc ->
+                    val data = rewardDoc.data ?: emptyMap<String, Any>()
+                    val alreadyCompleted = data[challengeKey] as? Boolean ?: false
+
+                    if (!alreadyCompleted) {
+                        val currentPoints = (data["points"] as? Long) ?: 0L
+                        val newPoints = currentPoints + 25
+                        val newLevel = com.example.chaching2.fragments.home.calculateLevel(newPoints)
+
+                        val updates = mapOf(
+                            "points" to newPoints,
+                            "level" to newLevel,
+                            challengeKey to true
+                        )
+
+                        rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                            if (!this@MainActivity.isFinishing) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "🔥 14-day streak challenge completed! +25 points",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun checkZeroSpendStreakChallenge(uid: String) {
+        val db = FirebaseFirestore.getInstance()
+        val now = Calendar.getInstance()
+        val year = now.get(Calendar.YEAR)
+        val month = now.get(Calendar.MONTH)
+        val challengeKey = "completedChallenges.zero_spend_streak_${year}${String.format("%02d", month + 1)}"
+
+        val rewardsRef = db.collection("users").document(uid)
+            .collection("rewards").document("progress")
+
+        val expensesRef = db.collection("transactions")
+            .document(uid)
+            .collection("userTransactions")
+            .whereEqualTo("type", "expense")
+
+        expensesRef.get().addOnSuccessListener { snapshot ->
+            val expenseDates = snapshot.documents.mapNotNull {
+                val timestamp = it.getTimestamp("date")?.toDate()
+                timestamp?.let { date ->
+                    val cal = Calendar.getInstance().apply { time = date }
+                    if (cal.get(Calendar.YEAR) == year && cal.get(Calendar.MONTH) == month) {
+                        "${cal.get(Calendar.YEAR)}-${cal.get(Calendar.MONTH)}-${cal.get(Calendar.DAY_OF_MONTH)}"
+                    } else null
+                }
+            }.toSet()
+
+            val daysInMonth = now.getActualMaximum(Calendar.DAY_OF_MONTH)
+            var zeroStreak = 0
+            var found = false
+
+            for (day in 1..daysInMonth) {
+                val dateKey = "$year-$month-$day"
+                if (!expenseDates.contains(dateKey)) {
+                    zeroStreak++
+                    if (zeroStreak == 3) {
+                        found = true
+                        break
+                    }
+                } else {
+                    zeroStreak = 0
+                }
+            }
+
+            if (found) {
+                rewardsRef.get().addOnSuccessListener { doc ->
+                    val data = doc.data ?: emptyMap()
+                    val alreadyCompleted = data[challengeKey] as? Boolean ?: false
+
+                    if (!alreadyCompleted) {
+                        val currentPoints = (data["points"] as? Long) ?: 0L
+                        val newPoints = currentPoints + 25
+                        val newLevel = com.example.chaching2.fragments.home.calculateLevel(newPoints)
+
+                        val updates = mapOf(
+                            "points" to newPoints,
+                            "level" to newLevel,
+                            challengeKey to true
+                        )
+
+                        rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                            if (!this@MainActivity.isFinishing) {
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "🧘 Zero-spend streak complete! +25 points",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

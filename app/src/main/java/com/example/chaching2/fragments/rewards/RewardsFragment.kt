@@ -9,32 +9,18 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import com.bumptech.glide.Glide
 import com.example.chaching2.R
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Calendar
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
-
-/**
- * A simple [Fragment] subclass.
- * Use the [RewardsFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class RewardsFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -78,6 +64,82 @@ class RewardsFragment : Fragment() {
 
 
         return view
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val levelLabel = view.findViewById<TextView>(R.id.levelLabel)
+        val nextLevelText = view.findViewById<TextView>(R.id.tvNextLevel)
+        val pointsLabel = view.findViewById<TextView>(R.id.levelPointsLabel)
+        val levelView = view.findViewById<View>(R.id.progressLevel)
+        val progressBarBackground = view.findViewById<FrameLayout>(R.id.progressBarBackground)
+
+        view.post {
+            progressBarBackground.viewTreeObserver.addOnGlobalLayoutListener {
+                val uid =
+                    FirebaseAuth.getInstance().currentUser?.uid ?: return@addOnGlobalLayoutListener
+
+                val rewardsRef = FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(uid)
+                    .collection("rewards")
+                    .document("progress")
+
+                rewardsRef.get().addOnSuccessListener { snapshot ->
+                    val points = snapshot.getLong("points") ?: 0
+                    val level = snapshot.getLong("level")?.toInt() ?: 1
+
+                    levelLabel.text = "Level $level"
+                    nextLevelText.text = "Next: Level ${level + 1}"
+
+                    val base = getLevelBase(level)
+                    val next = getNextLevelThreshold(level)
+
+                    val progressValue = (points - base).toInt()
+                    val progressMax = next - base
+
+                    val backgroundWidth = progressBarBackground.width
+                    val calculatedWidth =
+                        ((progressValue.toFloat() / progressMax) * backgroundWidth).toInt()
+
+                    levelView.layoutParams.width = calculatedWidth
+                    levelView.requestLayout()
+
+                    pointsLabel.text = "$progressValue / $progressMax points"
+                }
+            }
+        }
+
+
+            val streakIcon = view.findViewById<ImageView>(R.id.streakIcon)
+        val streakText = view.findViewById<TextView>(R.id.streakText)
+
+        // Load the fire gif
+        Glide.with(this)
+            .asGif()
+            .load(R.drawable.fire_streak)
+            .into(streakIcon)
+
+        // Get current user ID
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+
+        // Load streak from Firestore
+        val streakRef = FirebaseFirestore.getInstance()
+            .collection("user_streaks")
+            .document(uid)
+
+        streakRef.get().addOnSuccessListener { document ->
+            val currentStreak = document.getLong("currentStreak")?.toInt() ?: 0
+            if (currentStreak > 0) {
+                streakText.text = "$currentStreak Day Streak!"
+            } else {
+                streakText.text = "Start your streak!"
+            }
+        }.addOnFailureListener {
+            streakText.text = "Streak unavailable"
+        }
+
     }
 
     private fun enableNotifications() {
@@ -126,23 +188,29 @@ class RewardsFragment : Fragment() {
         }
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment RewardsFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            RewardsFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
+    fun getLevelBase(level: Int): Int {
+        return when (level) {
+            1 -> 0
+            2 -> 100
+            3 -> 200
+            4 -> 300
+            5 -> 450
+            6 -> 600
+            7 -> 800
+            else -> 1000
+        }
+    }
+
+    fun getNextLevelThreshold(level: Int): Int {
+        return when (level) {
+            1 -> 100
+            2 -> 200
+            3 -> 300
+            4 -> 450
+            5 -> 600
+            6 -> 800
+            7 -> 1000
+            else -> 1200
+        }
     }
 }

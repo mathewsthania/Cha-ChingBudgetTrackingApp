@@ -24,11 +24,14 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
 import java.io.File
 import android.util.Base64
+import android.util.Log
 import java.text.SimpleDateFormat
 import java.util.*
 import androidx.core.os.bundleOf
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import java.io.InputStream
+import com.example.chaching2.fragments.home.calculateLevel
 
 
 class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileListener {
@@ -276,8 +279,18 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         docRef.set(transaction)
             .addOnSuccessListener {
                 Toast.makeText(requireContext(), "Transaction Saved!", Toast.LENGTH_SHORT).show()
-                parentFragmentManager.setFragmentResult("transaction_added", bundleOf("showConfetti" to true))
-                goToHome()
+
+                completeFirstTransactionChallenge(uid) {
+                    checkFiveExpensesChallenge(uid) {
+                        checkIncomeChallenge(uid) {
+                            parentFragmentManager.setFragmentResult(
+                                "transaction_added",
+                                bundleOf("showConfetti" to true)
+                            )
+                            goToHome()
+                        }
+                    }
+                }
             }
             .addOnFailureListener { error ->
                 Toast.makeText(requireContext(), "Failed to save transaction: ${error.message}", Toast.LENGTH_LONG).show()
@@ -288,23 +301,6 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         return try {
             val bytes = inputStream.readBytes()
             Base64.encodeToString(bytes, Base64.DEFAULT)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
-
-    private fun saveImageLocally(uri: Uri): String? {
-        return try {
-            val inputStream = requireContext().contentResolver.openInputStream(uri) ?: return null
-            val fileName = getFileNameFromUri(requireContext(), uri)
-            val file = File(requireContext().filesDir, fileName)
-            inputStream.use { input ->
-                file.outputStream().use { output ->
-                    input.copyTo(output)
-                }
-            }
-            file.absolutePath
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -368,30 +364,6 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         activity.setSelectedTab(NavBarTabs.HOME)
     }
 
-    private fun uriToBase64(uri: Uri): String? {
-        return try {
-            val inputStream = requireContext().contentResolver.openInputStream(uri)
-            val bytes = inputStream?.readBytes()
-            inputStream?.close()
-            if (bytes != null) Base64.encodeToString(bytes, Base64.NO_WRAP) else null
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
-
-    private fun getRealPathFromUri(context: Context, uri: Uri): String? {
-        val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-        val fileName = getFileNameFromUri(context, uri)
-        val file = File(context.filesDir, fileName)
-        inputStream.use { input ->
-            file.outputStream().use { output ->
-                input.copyTo(output)
-            }
-        }
-        return file.absolutePath
-    }
-
     private fun formatTimestampToDate(timestamp: Long): String {
         val format = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
         return format.format(Date(timestamp))
@@ -402,5 +374,168 @@ class AddTransactionFragment : Fragment(), AttachFileDialogFragment.attachFileLi
         val textColor = if (selected) R.color.bluebuttontextcolor else R.color.greybuttontextcolor
         backgroundTintList = ColorStateList.valueOf(resources.getColor(bgColor))
         setTextColor(resources.getColor(textColor))
+    }
+
+    fun completeFirstTransactionChallenge(userId: String, onComplete: () -> Unit) {
+        val calendar = Calendar.getInstance()
+        val yearMonth = "${calendar.get(Calendar.YEAR)}${String.format("%02d", calendar.get(Calendar.MONTH) + 1)}"
+        val challengeKey = "completedChallenges.first_transaction_$yearMonth"
+
+        val rewardsRef = FirebaseFirestore.getInstance()
+            .collection("users").document(userId)
+            .collection("rewards").document("progress")
+
+        rewardsRef.get().addOnSuccessListener { doc ->
+            val data = doc.data ?: emptyMap<String, Any>()
+            val alreadyDone = data[challengeKey] as? Boolean ?: false
+
+            if (!alreadyDone) {
+                val currentPoints = (data["points"] as? Long) ?: 0L
+                val newPoints = currentPoints + 25
+                val newLevel = calculateLevel(newPoints)
+
+                val updates = mapOf(
+                    "points" to newPoints,
+                    "level" to newLevel,
+                    challengeKey to true
+                )
+
+                rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                    Toast.makeText(requireContext(), "🎉 First transaction challenge complete! +25 points", Toast.LENGTH_SHORT).show()
+                    onComplete()
+                }
+            } else {
+                // Silent skip – no toast
+                onComplete()
+            }
+        }.addOnFailureListener {
+            // Also silent on failure
+            onComplete()
+        }
+    }
+
+    private fun checkFiveExpensesChallenge(uid: String, onComplete: () -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+
+        val now = Calendar.getInstance()
+        val yearMonth = "${now.get(Calendar.YEAR)}${String.format("%02d", now.get(Calendar.MONTH) + 1)}"
+        val challengeKey = "completedChallenges.add_5_expenses_$yearMonth"
+
+        val startOfMonth = Calendar.getInstance().apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        db.collection("transactions")
+            .document(uid)
+            .collection("user_transactions")
+            .whereEqualTo("type", "Expense")
+            .whereGreaterThanOrEqualTo("date", startOfMonth)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val expenseCount = snapshot.size()
+                if (expenseCount >= 5) {
+                    val rewardsRef = db.collection("users").document(uid)
+                        .collection("rewards").document("progress")
+
+                    rewardsRef.get().addOnSuccessListener { doc ->
+                        val data = doc.data ?: emptyMap<String, Any>()
+                        val alreadyCompleted = data[challengeKey] as? Boolean ?: false
+
+                        if (!alreadyCompleted) {
+                            val currentPoints = (data["points"] as? Long) ?: 0L
+                            val newPoints = currentPoints + 25
+                            val newLevel = calculateLevel(newPoints)
+
+                            val updates = mapOf(
+                                "points" to newPoints,
+                                "level" to newLevel,
+                                challengeKey to true
+                            )
+
+                            rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                                if (isAdded) {
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "🎯 5 Expenses Challenge complete! +25 points",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                onComplete()
+                            }.addOnFailureListener { onComplete() }
+                        } else {
+                            onComplete()
+                        }
+                    }.addOnFailureListener { onComplete() }
+                } else {
+                    onComplete()
+                }
+            }.addOnFailureListener { onComplete() }
+    }
+
+    private fun checkIncomeChallenge(uid: String, onComplete: () -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+
+        val now = Calendar.getInstance()
+        val yearMonth = "${now.get(Calendar.YEAR)}${String.format("%02d", now.get(Calendar.MONTH) + 1)}"
+        val challengeKey = "completedChallenges.add_income_$yearMonth"
+
+        val startOfMonth = Calendar.getInstance().apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+        db.collection("transactions")
+            .document(uid)
+            .collection("user_transactions")
+            .whereEqualTo("type", "Income")
+            .whereGreaterThanOrEqualTo("date", startOfMonth)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val hasIncome = snapshot.size() > 0
+                if (hasIncome) {
+                    val rewardsRef = db.collection("users").document(uid)
+                        .collection("rewards").document("progress")
+
+                    rewardsRef.get().addOnSuccessListener { doc ->
+                        val data = doc.data ?: emptyMap<String, Any>()
+                        val alreadyCompleted = data[challengeKey] as? Boolean ?: false
+
+                        if (!alreadyCompleted) {
+                            val currentPoints = (data["points"] as? Long) ?: 0L
+                            val newPoints = currentPoints + 25
+                            val newLevel = calculateLevel(newPoints)
+
+                            val updates = mapOf(
+                                "points" to newPoints,
+                                "level" to newLevel,
+                                challengeKey to true
+                            )
+
+                            rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                                if (isAdded) {
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "💸 Income challenge complete! +25 points",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                                onComplete()
+                            }
+                        } else {
+                            onComplete()
+                        }
+                    }.addOnFailureListener { onComplete() }
+                } else {
+                    onComplete()
+                }
+            }
+            .addOnFailureListener { onComplete() }
     }
 }

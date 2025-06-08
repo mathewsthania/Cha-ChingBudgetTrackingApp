@@ -1,5 +1,8 @@
 package com.example.chaching2.fragments.home
 
+import android.animation.ValueAnimator
+import android.app.AlertDialog
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Looper
 import android.view.LayoutInflater
@@ -20,10 +23,24 @@ import com.google.firebase.auth.FirebaseAuth
 import java.util.*
 import android.os.Handler
 import android.util.Log
+import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import nl.dionsegijn.konfetti.core.Party
+import nl.dionsegijn.konfetti.core.Position
+import nl.dionsegijn.konfetti.core.emitter.Emitter
+import nl.dionsegijn.konfetti.core.models.Shape
+import nl.dionsegijn.konfetti.core.models.Size
+import nl.dionsegijn.konfetti.xml.KonfettiView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+
 
 class HomeFragment : Fragment() {
 
@@ -71,18 +88,14 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        setupBudgetProgressBar()
 
-        val confettiGif = binding.confettiGif
+        val konfettiView = view.findViewById<KonfettiView>(R.id.konfettiView)
 
         parentFragmentManager.setFragmentResultListener("transaction_added", viewLifecycleOwner) { _, bundle ->
             val showConfetti = bundle.getBoolean("showConfetti", false)
             if (showConfetti) {
-                confettiGif.visibility = View.VISIBLE
-                Glide.with(this).asGif().load(R.drawable.confetti).into(confettiGif)
-
-                Handler(Looper.getMainLooper()).postDelayed({
-                    confettiGif.visibility = View.GONE
-                }, 3000)
+                showConfetti(konfettiView)
             }
             fetchCurrentMonthExpenses()
         }
@@ -106,11 +119,11 @@ class HomeFragment : Fragment() {
 
     private fun setupRecentCategoryRecyclerView() {
         val categoriesList = listOf(
-            Category("Housing", R.drawable.category_housing),
             Category("Food & Groceries", R.drawable.category_food_and_groceries),
-            Category("Transportation", R.drawable.category_transportation),
-            Category("Healthcare", R.drawable.category_healthcare),
             Category("Savings", R.drawable.category_savings_image),
+            Category("Healthcare", R.drawable.category_healthcare),
+            Category("Housing", R.drawable.category_housing),
+            Category("Transportation", R.drawable.category_transportation),
             Category("Lifestyle", R.drawable.category_lifestyle),
             Category("Entertainment & Leisure", R.drawable.category_entertainment_and_leisure),
             Category("Income", R.drawable.category_income),
@@ -238,6 +251,127 @@ class HomeFragment : Fragment() {
                     fetchCurrentMonthExpenses()
                 }
         }
+    }
+
+    private fun setupBudgetProgressBar() {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val db = FirebaseFirestore.getInstance()
+
+        val calendar = Calendar.getInstance()
+        val currentMonth = calendar.getDisplayName(Calendar.MONTH, Calendar.LONG, Locale.getDefault()) ?: "January"
+        val currentYear = calendar.get(Calendar.YEAR).toString()
+
+        val (startDate, endDate) = getMonthDateRange(currentMonth, currentYear)
+
+        // 1. Fetch budgets
+        db.collection("monthly_budgets")
+            .document(userId)
+            .collection("budgets")
+            .whereEqualTo("month", currentMonth)
+            .whereEqualTo("year", currentYear)
+            .get()
+            .addOnSuccessListener { budgetSnap ->
+                var minGoalTotal = 0f
+                var maxGoalTotal = 0f
+                for (doc in budgetSnap.documents) {
+                    minGoalTotal += doc.getDouble("minAmount")?.toFloat() ?: 0f
+                    maxGoalTotal += doc.getDouble("maxAmount")?.toFloat() ?: 0f
+                }
+
+                // 2. Fetch actual expenses
+                db.collection("transactions")
+                    .document(userId)
+                    .collection("user_transactions")
+                    .whereEqualTo("type", "Expense")
+                    .whereGreaterThanOrEqualTo("date", startDate.time)
+                    .whereLessThanOrEqualTo("date", endDate.time)
+                    .get()
+                    .addOnSuccessListener { transactionSnap ->
+                        var totalExpenses = 0f
+                        for (doc in transactionSnap.documents) {
+                            totalExpenses += doc.getDouble("amount")?.toFloat() ?: 0f
+                        }
+
+                        // 3. Calculate progress percentage
+                        val maxRange = maxGoalTotal - minGoalTotal
+                        val progressPercent = if (maxGoalTotal > 0f) {
+                            (totalExpenses / maxGoalTotal).coerceIn(0f, 1f)
+                        } else 0f
+
+                        val progressBar = view?.findViewById<View>(R.id.progressExpense)
+                        val container = view?.findViewById<FrameLayout>(R.id.progressBarBackground)
+                        val label = view?.findViewById<TextView>(R.id.tvExpenseLabel)
+
+                        container?.post {
+                            val fullWidth = container.width
+                            val barWidth = (progressPercent * fullWidth).toInt().coerceAtLeast(4)
+
+                            Log.d("ProgressBarDebug", "Spent=$totalExpenses Max=$maxGoalTotal Percent=$progressPercent Width=$barWidth")
+
+                            val anim = ValueAnimator.ofInt(0, barWidth)
+                            anim.duration = 600
+                            anim.addUpdateListener { valueAnimator ->
+                                val newWidth = valueAnimator.animatedValue as Int
+                                progressBar?.layoutParams = progressBar?.layoutParams?.apply {
+                                    width = newWidth
+                                }
+                                progressBar?.requestLayout()
+                            }
+                            anim.start()
+
+                            label?.text = "R %.2f".format(totalExpenses)
+                        }
+
+                        // Update text (optional)
+                        view?.findViewById<TextView>(R.id.tvExpenseLabel)?.text = "R %.2f".format(totalExpenses)
+                    }
+            }
+    }
+
+    private fun getMonthDateRange(monthName: String, year: String): Pair<Date, Date> {
+        val calendar = Calendar.getInstance()
+        val monthIndex = SimpleDateFormat("MMMM", Locale.ENGLISH).parse(monthName)?.let {
+            Calendar.getInstance().apply { time = it }.get(Calendar.MONTH)
+        } ?: 0
+
+        calendar.set(Calendar.YEAR, year.toInt())
+        calendar.set(Calendar.MONTH, monthIndex)
+        calendar.set(Calendar.DAY_OF_MONTH, 1)
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        val start = calendar.time
+
+        calendar.set(Calendar.DAY_OF_MONTH, calendar.getActualMaximum(Calendar.DAY_OF_MONTH))
+        calendar.set(Calendar.HOUR_OF_DAY, 23)
+        calendar.set(Calendar.MINUTE, 59)
+        calendar.set(Calendar.SECOND, 59)
+        calendar.set(Calendar.MILLISECOND, 999)
+        val end = calendar.time
+
+        return start to end
+    }
+
+    private fun showConfetti(konfettiView: KonfettiView) {
+        konfettiView.start(
+            listOf(
+                Party(
+                    emitter = Emitter(duration = 2, TimeUnit.SECONDS).max(300),
+                    position = Position.Relative(0.5, 0.0), // Top center
+                    spread = 360,
+                    speed = 20f, // Single float value instead of range
+                    angle = 270, // Downward
+                    shapes = listOf(Shape.Circle, Shape.Square),
+                    colors = listOf(
+                        Color.YELLOW,
+                        Color.MAGENTA,
+                        Color.CYAN,
+                        Color.GREEN
+                    )
+                )
+            )
+        )
     }
 
     override fun onDestroyView() {

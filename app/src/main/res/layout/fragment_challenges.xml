@@ -72,7 +72,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:fontFamily="@font/fredoka_semibold"
-                        android:text="Challeges"
+                        android:text="Challenges"
                         android:textColor="@color/black"
                         android:textSize="20sp"
                         android:textStyle="bold"/>
@@ -83,299 +83,29 @@
                 android:layout_width="match_parent"
                 android:layout_height="15dp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Space
-                    android:layout_width="110dp"
-                    android:layout_height="match_parent" />
-
-
-                <LinearLayout
-                    android:layout_width="20dp"
-                    android:layout_height="match_parent"
-                    android:orientation="vertical"
-                    android:background="@drawable/rewards_target_icon"/>
-
-                <Space
-                    android:layout_width="10dp"
-                    android:layout_height="match_parent" />
-
-                <TextView
-                    android:id="@+id/textView13"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="350 points to level up!"
-                    android:textColor="#8B8B8B" />
-            </LinearLayout>
+                android:layout_marginTop="16dp"
+                android:layout_marginStart="20dp"
+                android:text="Monthly Challenges"
+                android:textColor="@color/black"
+                android:paddingStart="75dp"
+                android:textSize="24sp"
+                android:fontFamily="@font/fredoka_bold" />
 
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="15dp" />
 
-            <LinearLayout
-                android:layout_width="380dp"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/challengesRecyclerView"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_gravity="center"
-                android:background="@drawable/challenges_main_component_background">
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="32dp"
+                android:nestedScrollingEnabled="false" />
 
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="15dp" />
-
-                <LinearLayout
-                    android:layout_width="340dp"
-                    android:layout_height="140dp"
-                    android:orientation="vertical"
-                    android:layout_gravity="center"
-                    android:background="@drawable/rewards_lightblue_background">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal">
-
-                        <Space
-                            android:layout_width="10dp"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:layout_width="50dp"
-                            android:layout_height="50dp"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_coin_1">
-                        </LinearLayout>
-
-                        <Space
-                            android:layout_width="10dp"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="10dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="top"
-                                android:fontFamily="@font/fredoka_semibold"
-                                android:text="Full Allocation Budgeting"
-                                android:textColor="@color/black"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="5dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Assign every rand of your income to a specific defaultCategory"
-                                android:textColor="#8B8B8B" />
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="20dp" />
-
-                            <LinearLayout
-                                android:id="@+id/claimChallengePointsButton"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:layout_width="200dp"
-                                android:layout_height="25dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/challenges_claim_rewards_button">
-
-                                <Space
-                                    android:layout_width="55dp"
-                                    android:layout_height="match_parent" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center"
-                                    android:fontFamily="@font/fredoka_semibold"
-                                    android:text="Claim Points"
-                                    android:textColor="@color/white"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="15dp" />
-
-                <LinearLayout
-                    android:layout_width="340dp"
-                    android:layout_height="140dp"
-                    android:orientation="vertical"
-                    android:layout_gravity="center"
-                    android:background="@drawable/rewards_lightblue_background">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal">
-
-                        <Space
-                            android:layout_width="10dp"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:layout_width="50dp"
-                            android:layout_height="50dp"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_coin_2">
-                        </LinearLayout>
-
-                        <Space
-                            android:layout_width="10dp"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="10dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="top"
-                                android:fontFamily="@font/fredoka_semibold"
-                                android:text="Detox Week"
-                                android:textColor="@color/black"
-                                android:textSize="16sp"
-                                android:textStyle="bold"/>
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="5dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Go a week without spending on non essential items"
-                                android:textColor="#8B8B8B" />
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="20dp" />
-
-                            <LinearLayout
-                                android:layout_width="200dp"
-                                android:layout_height="25dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_halfbar">
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="15dp" />
-
-                <LinearLayout
-                    android:layout_width="340dp"
-                    android:layout_height="140dp"
-                    android:orientation="vertical"
-                    android:layout_gravity="center"
-                    android:background="@drawable/rewards_lightblue_background">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal">
-
-                        <Space
-                            android:layout_width="10dp"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:layout_width="50dp"
-                            android:layout_height="50dp"
-                            android:layout_gravity="center"
-                            android:background="@drawable/rewards_coin_3">
-                        </LinearLayout>
-
-                        <Space
-                            android:layout_width="10dp"
-                            android:layout_height="match_parent" />
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="10dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="top"
-                                android:fontFamily="@font/fredoka_semibold"
-                                android:text="Grocery Budget"
-                                android:textColor="@color/black"
-                                android:textSize="16sp"
-                                android:textStyle="bold"/>
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="5dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Set a fixed budget for groceries and try stay under it "
-                                android:textColor="#8B8B8B" />
-
-                            <Space
-                                android:layout_width="match_parent"
-                                android:layout_height="20dp" />
-
-                            <LinearLayout
-                                android:layout_width="200dp"
-                                android:layout_height="25dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/rewards_emptybar">
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="10dp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tap to load more"
-                    android:layout_gravity="center"
-                    android:textColor="#8B8B8B" />
-
-                <Space
-                    android:layout_width="match_parent"
-                    android:layout_height="10dp" />
-            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
 </LinearLayout>
