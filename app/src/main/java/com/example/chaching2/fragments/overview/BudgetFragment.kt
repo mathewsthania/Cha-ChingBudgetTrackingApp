@@ -1,6 +1,9 @@
 package com.example.chaching2.fragments.overview
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -8,21 +11,23 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.chaching2.R
-import com.example.chaching2.data.AppDatabase
-import com.example.chaching2.data.dao.MonthlyBudgetDAO
-import com.example.chaching2.data.model.MonthlyBudget
-import com.example.chaching2.fragments.authentication.SessionManager
-import com.example.chaching2.fragments.profile.CurrencyConverter
 import com.example.chaching2.fragments.profile.DeleteDialogFragmentDialogFragment
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.core.content.edit
+import com.example.chaching2.R
+import com.example.chaching2.data.model.MonthlyBudget
+import com.example.chaching2.fragments.authentication.SessionManager
+import com.example.chaching2.fragments.profile.CurrencyConverter
+
 
 class BudgetFragment : Fragment(R.layout.fragment_budget) {
 
@@ -80,6 +85,18 @@ class BudgetFragment : Fragment(R.layout.fragment_budget) {
                 // Format with currency converter
                 totalBudgetAmountTextView.text = CurrencyConverter.format(totalMaxAmount, currency)
 
+                val prefs = requireContext().getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
+
+                prefs.edit().putFloat("remaining_budget", totalMaxAmount.toFloat()).apply()
+                val context = requireContext()
+                val intent = Intent(context, BudgetWidgetProvider::class.java).apply {
+                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    val ids = AppWidgetManager.getInstance(context)
+                        .getAppWidgetIds(ComponentName(context, BudgetWidgetProvider::class.java))
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                }
+
+                context.sendBroadcast(intent)
                 BudgetAdapter = BudgetAdapter(budgetList.toMutableList(), { budget ->
                     showDeleteDialog(budget)
                 }, currency)
@@ -170,6 +187,18 @@ class BudgetFragment : Fragment(R.layout.fragment_budget) {
                 val total = budgetList.sumOf { it.minAmount + it.maxAmount }
                 totalBudgetAmountTextView.text = CurrencyConverter.format(total, currency)
 
+                val prefs = requireContext().getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
+                prefs.edit() { putFloat("remaining_budget", total.toFloat()) }
+                val context = requireContext()
+                val intent = Intent(context, BudgetWidgetProvider::class.java).apply {
+                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    val ids = AppWidgetManager.getInstance(context)
+                        .getAppWidgetIds(ComponentName(context, BudgetWidgetProvider::class.java))
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                }
+                context.sendBroadcast(intent)
+
+
                 BudgetAdapter = BudgetAdapter(budgetList.toMutableList(), { budget ->
                     showDeleteDialog(budget)
                 }, getCurrencySymbol())
@@ -184,5 +213,46 @@ class BudgetFragment : Fragment(R.layout.fragment_budget) {
     fun getCurrencySymbol(): String {
         val sharedPrefs = requireContext().getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
         return sharedPrefs.getString("currency", "R") ?: "R" // Default to "R"
+    }
+}
+
+suspend fun getTotalExpensesThisMonth(firebaseUid: String): Double {
+    val db = FirebaseFirestore.getInstance()
+    val now = Calendar.getInstance()
+
+    // Get start and end of current month
+    now.set(Calendar.DAY_OF_MONTH, 1)
+    val startOfMonth = now.time
+
+    now.add(Calendar.MONTH, 1)
+    now.set(Calendar.DAY_OF_MONTH, 1)
+    val startOfNextMonth = now.time
+
+    return try {
+        val snapshot = db.collection("transactions")
+            .document(firebaseUid)
+            .collection("entries")
+            .whereGreaterThanOrEqualTo("timestamp", startOfMonth)
+            .whereLessThan("timestamp", startOfNextMonth)
+            .get()
+            .await()
+
+        snapshot.documents.sumOf { it.getDouble("amount") ?: 0.0 }
+    } catch (e: Exception) {
+        0.0
+    }
+}
+
+fun calculateAndStoreRemainingBudget(context: Context, firebaseUid: String, budgetList: List<MonthlyBudget>) {
+    val totalBudget = budgetList.sumOf { it.maxAmount }
+
+    val prefs = context.getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
+
+// Coroutine scope required for Firestore
+    (context as? FragmentActivity)?.lifecycleScope?.launch {
+        val totalExpenses = getTotalExpensesThisMonth(firebaseUid)
+        val remaining = totalBudget - totalExpenses
+
+        prefs.edit().putFloat("remaining_budget", remaining.toFloat()).apply()
     }
 }

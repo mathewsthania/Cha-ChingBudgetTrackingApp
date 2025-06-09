@@ -1,10 +1,8 @@
 package com.example.chaching2.fragments.home
 
 import android.animation.ValueAnimator
-import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -21,20 +19,28 @@ import com.example.chaching2.fragments.transactions.AddTransactionFragment
 import com.example.chaching2.data.model.Transaction
 import com.google.firebase.auth.FirebaseAuth
 import java.util.*
-import android.os.Handler
+import android.text.SpannableString
 import android.util.Log
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
+import com.example.chaching2.fragments.overview.CustomTypefaceSpan
+import com.github.mikephil.charting.animation.Easing
+import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.components.Description
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.formatter.PercentFormatter
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import nl.dionsegijn.konfetti.core.Party
 import nl.dionsegijn.konfetti.core.Position
 import nl.dionsegijn.konfetti.core.emitter.Emitter
 import nl.dionsegijn.konfetti.core.models.Shape
-import nl.dionsegijn.konfetti.core.models.Size
 import nl.dionsegijn.konfetti.xml.KonfettiView
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -58,6 +64,8 @@ class HomeFragment : Fragment() {
     private var userCategoryList: MutableList<Category> = mutableListOf()
     private lateinit var recently_added_loading: ImageView
 
+    private lateinit var donutChart: PieChart
+
     private val db = FirebaseFirestore.getInstance()
     private val currentUserUid: String? get() = FirebaseAuth.getInstance().currentUser?.uid
 
@@ -79,6 +87,7 @@ class HomeFragment : Fragment() {
         setupIncomeRecyclerView()
 
         fetchCurrentMonthExpenses()
+        fetchCurrentMonthExpenses()
         fetchCurrentMonthIncome()
         fetchUserCategories()
 
@@ -87,6 +96,8 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        donutChart = binding.ExpensesDonutChart
 
         setupBudgetProgressBar()
 
@@ -98,6 +109,13 @@ class HomeFragment : Fragment() {
                 showConfetti(konfettiView)
             }
             fetchCurrentMonthExpenses()
+        }
+
+        binding.SeeAllExpenses.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, AllExpensesFragment())
+                .commit()
+            (activity as? MainActivity)?.showNavigation(false)
         }
     }
 
@@ -174,6 +192,7 @@ class HomeFragment : Fragment() {
             .whereGreaterThanOrEqualTo("date", monthStart)
             .whereLessThan("date", monthEnd)
             .orderBy("date", Query.Direction.DESCENDING)
+            .limit(5)
             .get()
             .addOnSuccessListener { querySnapshot ->
                 expenseList.clear()
@@ -185,14 +204,90 @@ class HomeFragment : Fragment() {
                 }
                 expenseAdapter.notifyDataSetChanged()
 
+                if (isAdded) {
+                    updateDonutChartWithRecentExpenses()
+                }
+
                 // Hide loading gif when done
                 recently_added_loading.visibility = View.GONE
             }
             .addOnFailureListener { e ->
                 Log.e("HomeFragment", "Failed to fetch expenses: ${e.message}")
-
                 recently_added_loading.visibility = View.GONE
             }
+    }
+
+
+    private fun updateDonutChartWithRecentExpenses() {
+        if (expenseList.isEmpty()) {
+            donutChart.clear()
+            donutChart.invalidate()
+            Toast.makeText(requireContext(), "No recent expenses to display.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val categoryMap = mutableMapOf<String, Float>()
+        for (expense in expenseList) {
+            val category = expense.categoryName ?: "Other"
+            val amount = expense.amount?.toFloat() ?: 0f
+            if (amount > 0f) {
+                categoryMap[category] = categoryMap.getOrDefault(category, 0f) + amount
+            }
+        }
+
+        val entries = mutableListOf<PieEntry>()
+        val colors = mutableListOf<Int>()
+
+        for ((category, total) in categoryMap) {
+            entries.add(PieEntry(total, category))
+            val color = defaultCategoryColors[category] ?: getRandomColor()
+            colors.add(color)
+        }
+
+        if (entries.isEmpty()) {
+            donutChart.clear()
+            donutChart.invalidate()
+            Toast.makeText(requireContext(), "No recent expenses to display.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val typeface = ResourcesCompat.getFont(requireContext(), R.font.fredoka_medium)
+        val dataSet = PieDataSet(entries, "").apply {
+            this.colors = colors
+            sliceSpace = 2f
+        }
+
+        val data = PieData(dataSet).apply {
+            setValueTextSize(12f)
+            setValueTextColor(Color.BLACK)
+            setValueFormatter(PercentFormatter(donutChart))
+            donutChart.setEntryLabelTypeface(typeface)
+        }
+
+        donutChart.apply {
+            this.data = data
+            setUsePercentValues(true)
+            setDrawHoleEnabled(true)
+            holeRadius = 50f
+            setHoleColor(Color.WHITE)
+            setTransparentCircleRadius(55f)
+            setTransparentCircleColor(Color.WHITE)
+            setTransparentCircleAlpha(110)
+            setEntryLabelColor(Color.DKGRAY)
+            setEntryLabelTextSize(12f)
+            setEntryLabelTypeface(typeface)
+            description = Description().apply { text = "" }
+
+            val centerText = SpannableString("Recent Expenses")
+            centerText.setSpan(CustomTypefaceSpan(typeface!!), 0, centerText.length, 0)
+            setCenterText(centerText)
+            setCenterTextSize(16f)
+            setCenterTextColor(Color.LTGRAY)
+
+            legend.isEnabled = false
+            animateY(1000, Easing.EaseInOutCubic)
+            invalidate()
+        }
     }
 
     private fun fetchCurrentMonthIncome() {
@@ -377,6 +472,21 @@ class HomeFragment : Fragment() {
                 )
             )
         )
+    }
+
+    val defaultCategoryColors = mapOf(
+        "Food & Groceries" to Color.parseColor("#FFCBE5"),
+        "Housing" to Color.parseColor("#FFB149"),
+        "Lifestyle" to Color.parseColor("#F6FF4E"),
+        "Healthcare" to Color.parseColor("#9CED9C"),
+        "Transportion" to Color.parseColor("#798BED"),
+        "Entertainment" to Color.parseColor("#FF6455"),
+        "Party" to Color.parseColor("#C4E3FF")
+    )
+
+    private fun getRandomColor(): Int {
+        val rnd = java.util.Random()
+        return Color.rgb(rnd.nextInt(256), rnd.nextInt(256), rnd.nextInt(256))
     }
 
     override fun onDestroyView() {

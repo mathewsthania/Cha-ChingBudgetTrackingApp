@@ -275,6 +275,26 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="8dp" />
+
+                <TextView
+                    android:id="@+id/SeeAllExpenses"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:fontFamily="@font/fredoka"
+                    android:text="See All"
+                    android:layout_marginRight="15dp"
+                    android:textColor="@color/greybuttontextcolor"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <!-- Donut Chart -->
+                <com.github.mikephil.charting.charts.PieChart
+                    android:id="@+id/ExpensesDonutChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginBottom="25dp"/>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>
