@@ -6,6 +6,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.util.Log
 import android.widget.RemoteViews
 import com.example.chaching2.R
@@ -16,11 +18,12 @@ class BudgetWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        // Read the remaining budget from SharedPreferences
         val prefs = context.getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
         val sharedPrefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+
         val remaining = prefs.getFloat("remaining_budget", 0.0f)
         val showBudget = prefs.getBoolean("show_budget", true)
+        val streakCount = prefs.getInt("current_streak", 0)
         val currency = sharedPrefs.getString("currency", "R") ?: "R"
 
         val displayText = if (showBudget) {
@@ -28,6 +31,8 @@ class BudgetWidgetProvider : AppWidgetProvider() {
         } else {
             "••••"
         }
+
+        val streakText = "${streakCount} Day Streak! 🔥"
 
         val eyeIconRes = if (showBudget) {
             R.drawable.ic_eye_open
@@ -40,6 +45,7 @@ class BudgetWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(R.id.widget_amount, displayText)
             views.setImageViewResource(R.id.visibilityToggle, eyeIconRes)
+            views.setTextViewText(R.id.widget_streak, streakText) // 🔥
 
             val toggleIntent = Intent(context, BudgetWidgetProvider::class.java).apply {
                 action = "com.example.chaching2.ACTION_TOGGLE_VISIBILITY"
@@ -53,15 +59,9 @@ class BudgetWidgetProvider : AppWidgetProvider() {
             )
 
             views.setOnClickPendingIntent(R.id.visibilityToggle, pendingIntent)
-
             appWidgetManager.updateAppWidget(widgetId, views)
-
-            Log.d("BudgetWidgetDebug", "Remaining budget in SharedPreferences: $remaining")
-            Log.d("BudgetWidgetDebug", "Visibility status: $showBudget")
         }
-
     }
-
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
 

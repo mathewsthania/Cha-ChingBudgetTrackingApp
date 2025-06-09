@@ -101,7 +101,7 @@
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="140dp"
+                        android:layout_height="150dp"
                         android:orientation="vertical"
                         android:background="@drawable/home_category_background_green"
                         android:padding="16dp"
@@ -109,7 +109,7 @@
 
                         <LinearLayout
                             android:layout_width="340dp"
-                            android:layout_height="140dp"
+                            android:layout_height="150dp"
                             android:gravity="center"
                             android:orientation="vertical"
                             android:padding="16dp">
@@ -361,7 +361,7 @@
 
                         <Space
                             android:layout_width="match_parent"
-                            android:layout_height="25dp"/>
+                            android:layout_height="10dp"/>
 
                         <LinearLayout
                             android:layout_width="300dp"

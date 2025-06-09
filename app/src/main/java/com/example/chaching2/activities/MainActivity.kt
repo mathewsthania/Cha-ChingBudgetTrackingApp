@@ -1,9 +1,13 @@
 package com.example.chaching2.activities
 
+import android.R.attr.action
 import android.app.AlertDialog
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.media.MediaPlayer
@@ -18,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import android.view.View
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.Toast
 import androidx.core.content.ContentProviderCompat.requireContext
 import com.bumptech.glide.Glide
@@ -26,7 +31,9 @@ import com.example.chaching2.data.model.UserStreak
 import com.example.chaching2.fragments.overview.DashboardFragment
 import com.example.chaching2.fragments.authentication.SignInFragment
 import com.example.chaching2.fragments.authentication.WelcomePageFragment
+import com.example.chaching2.fragments.home.DailySpinnerDialogFragment
 import com.example.chaching2.fragments.home.HomeFragment
+import com.example.chaching2.fragments.home.SpinnerWheelView
 import com.example.chaching2.fragments.profile.ProfileFragment
 import com.example.chaching2.fragments.rewards.RewardsFragment
 import com.google.firebase.auth.FirebaseAuth
@@ -36,6 +43,7 @@ import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 
@@ -53,13 +61,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         //method used to clear local firestore cache
-        FirebaseFirestore.getInstance().clearPersistence()
+       /* FirebaseFirestore.getInstance().clearPersistence()
             .addOnSuccessListener {
                 Log.d("Firestore", "Local persistence cache cleared")
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Failed to clear cache", e)
-            }
+            }*/
 
         // loads shared preferences to determine the users state
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
@@ -77,6 +85,7 @@ class MainActivity : AppCompatActivity() {
             if (userId != null) {
                 updateUserStreak(userId)
                 checkZeroSpendStreakChallenge(userId)
+                checkAndShowDailySpinner(userId)
             }
 
             // if user is just logging in, it shows the home page + the navigation bar
@@ -332,6 +341,21 @@ class MainActivity : AppCompatActivity() {
 
                 streakRef.set(streakData).addOnSuccessListener {
                     showStreakDialog(currentStreak)
+                    val widgetPrefs = getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
+                    widgetPrefs.edit().putInt("current_streak", currentStreak).apply()
+
+                    val context = this@MainActivity.applicationContext
+
+                    val intent = Intent(context, com.example.chaching2.fragments.overview.BudgetWidgetProvider::class.java).apply {
+                        action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    }
+
+                    val appWidgetManager = AppWidgetManager.getInstance(context)
+                    val componentName = ComponentName(context, com.example.chaching2.fragments.overview.BudgetWidgetProvider::class.java)
+                    val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
+
+                    intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, widgetIds)
+                    context.sendBroadcast(intent)
 
                     if (currentStreak >= 7) {
                         checkSevenDayStreakChallenge(userId)
@@ -524,4 +548,104 @@ class MainActivity : AppCompatActivity() {
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
+
+    fun showDailySpinnerDialog() {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.fragment_daily_spinner_dialog, null)
+        val spinnerView = dialogView.findViewById<SpinnerWheelView>(R.id.spinnerWheel)
+        val spinButton = dialogView.findViewById<Button>(R.id.spinButton)
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+
+        spinButton.setOnClickListener {
+            spinButton.isEnabled = false
+            spinnerView.spinWheel { rewardPoints ->
+                updateUserPoints(rewardPoints)
+                Toast.makeText(this, "+$rewardPoints points earned!", Toast.LENGTH_LONG).show()
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+    }
+
+    private fun checkAndShowDailySpinner(uid: String) {
+        val today = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
+
+        val ref = FirebaseFirestore.getInstance()
+            .collection("users")
+            .document(uid)
+            .collection("rewards")
+            .document("progress")
+
+        ref.get().addOnSuccessListener { doc ->
+            val lastDate = doc.getString("last_spin_date") ?: ""
+            if (lastDate != today) {
+                showDailySpinnerDialog()
+                ref.update("last_spin_date", today)
+            }
+        }
+    }
+
+    private fun updateUserPoints(pointsToAdd: Int) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val rewardsRef = FirebaseFirestore.getInstance()
+            .collection("users").document(uid)
+            .collection("rewards").document("progress")
+
+        rewardsRef.get().addOnSuccessListener { doc ->
+            val data = doc.data ?: return@addOnSuccessListener
+            val oldPoints = (data["points"] as? Long) ?: 0L
+            val oldLevel = (data["level"] as? Long)?.toInt() ?: 1
+
+            val newPoints = oldPoints + pointsToAdd
+            val newLevel = com.example.chaching2.fragments.home.calculateLevel(newPoints)
+
+            val updates = mapOf(
+                "points" to newPoints,
+                "level" to newLevel
+            )
+
+            rewardsRef.set(updates, SetOptions.merge()).addOnSuccessListener {
+                if (newLevel > oldLevel) {
+                    showLevelUpDialog(newLevel)
+                }
+            }
+        }
+    }
+
+    private fun saveSpinnerDateToFirestore() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val today = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
+
+        val ref = FirebaseFirestore.getInstance()
+            .collection("users")
+            .document(uid)
+            .collection("rewards")
+            .document("progress")
+
+        ref.update("last_spin_date", today)
+    }
+
+    private fun maybeShowSpinner() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val today = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
+
+        val ref = FirebaseFirestore.getInstance()
+            .collection("users")
+            .document(uid)
+            .collection("rewards")
+            .document("progress")
+
+        ref.get().addOnSuccessListener { doc ->
+            val lastDate = doc.getString("last_spin_date") ?: ""
+            if (lastDate != today) {
+                showDailySpinnerDialog()
+            }
+        }
+    }
 }
+
