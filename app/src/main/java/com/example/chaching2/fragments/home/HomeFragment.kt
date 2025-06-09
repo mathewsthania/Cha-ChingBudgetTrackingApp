@@ -115,6 +115,11 @@ class HomeFragment : Fragment() {
                 .replace(R.id.fragment_container, AddTransactionFragment())
                 .commit()
         }
+
+        binding.assistantButton.setOnClickListener {
+            val assistantDialog = AssistantDialogFragment()
+            assistantDialog.show(parentFragmentManager, "AssistantDialog")
+        }
     }
 
     private fun setupRecentCategoryRecyclerView() {

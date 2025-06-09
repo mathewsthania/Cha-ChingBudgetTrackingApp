@@ -53,13 +53,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         //method used to clear local firestore cache
-        /*FirebaseFirestore.getInstance().clearPersistence()
+        FirebaseFirestore.getInstance().clearPersistence()
             .addOnSuccessListener {
                 Log.d("Firestore", "Local persistence cache cleared")
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Failed to clear cache", e)
-            }*/
+            }
 
         // loads shared preferences to determine the users state
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
@@ -497,5 +497,31 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun showLevelUpDialog(newLevel: Int) {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.level_up_dialog, null)
+        val levelUpText = dialogView.findViewById<TextView>(R.id.levelUpText)
+        val levelUpIcon = dialogView.findViewById<ImageView>(R.id.level_up)
+
+        Glide.with(this)
+            .asGif()
+            .load(R.drawable.level_up)
+            .into(levelUpIcon)
+
+        levelUpText.text = "LEVEL UP $newLevel!⭐"
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.75).toInt(),
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 }

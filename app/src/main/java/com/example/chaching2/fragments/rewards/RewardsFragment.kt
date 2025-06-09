@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -87,8 +88,15 @@ class RewardsFragment : Fragment() {
                     .document("progress")
 
                 rewardsRef.get().addOnSuccessListener { snapshot ->
+                    val prefs = requireContext().getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+                    val prevLevel = prefs.getInt("cached_level", 1)
                     val points = snapshot.getLong("points") ?: 0
                     val level = snapshot.getLong("level")?.toInt() ?: 1
+
+                    if (level > prevLevel) {
+                        showLevelUpDialog(level) // 🔥 Show the level-up popup
+                        prefs.edit().putInt("cached_level", level).apply() // 🔁 Update stored level
+                    }
 
                     levelLabel.text = "Level $level"
                     nextLevelText.text = "Next: Level ${level + 1}"
@@ -212,5 +220,31 @@ class RewardsFragment : Fragment() {
             7 -> 1000
             else -> 1200
         }
+    }
+
+    private fun showLevelUpDialog(newLevel: Int) {
+        val dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.level_up_dialog, null)
+        val levelUpText = dialogView.findViewById<TextView>(R.id.levelUpText)
+        val levelUpImage = dialogView.findViewById<ImageView>(R.id.level_up)
+
+        Glide.with(requireContext())
+            .asGif()
+            .load(R.drawable.level_up)
+            .into(levelUpImage)
+
+        levelUpText.text = "LEVEL UP $newLevel! ⭐"
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        dialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.show()
+
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.75).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 }

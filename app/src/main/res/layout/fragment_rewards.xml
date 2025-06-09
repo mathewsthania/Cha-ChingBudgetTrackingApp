@@ -268,46 +268,46 @@
                             android:layout_height="20dp"/>
 
                         <LinearLayout
-                            android:layout_width="300dp"
-                            android:layout_height="wrap_content"
+                            android:layout_width="match_parent"
+                            android:layout_height="33dp"
                             android:layout_gravity="center"
                             android:orientation="horizontal">
 
                             <LinearLayout
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:layout_width="50dp"
+                                android:layout_height="50dp"
                                 android:layout_gravity="center"
-                                android:background="@drawable/coffee_beans_icon">
+                                android:background="@drawable/badge_green">
 
                             </LinearLayout>
 
                             <Space
                                 android:layout_width="15dp"
-                                android:layout_height="match_parent"/>
+                                android:layout_height="match_parent" />
 
                             <TextView
                                 android:id="@+id/textView29"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_gravity="center"
                                 android:fontFamily="@font/fredoka"
                                 android:text="Level 10"
-                                android:layout_gravity="center"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="18sp" />
 
                             <Space
                                 android:layout_width="15dp"
-                                android:layout_height="match_parent"/>
+                                android:layout_height="match_parent" />
 
                             <TextView
                                 android:id="@+id/textView30"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/fredoka_medium"
-                                android:text="10% off drink"
                                 android:layout_gravity="center"
+                                android:fontFamily="@font/fredoka_medium"
+                                android:text="Beginner"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="18sp" />
 
                         </LinearLayout>
 
@@ -322,10 +322,10 @@
                             android:orientation="horizontal">
 
                             <LinearLayout
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:layout_width="50dp"
+                                android:layout_height="50dp"
                                 android:layout_gravity="center"
-                                android:background="@drawable/donuts_icon_black">
+                                android:background="@drawable/badge_blue">
 
                             </LinearLayout>
 
@@ -338,10 +338,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/fredoka"
-                                android:text="Level 11"
+                                android:text="Level 20"
                                 android:layout_gravity="center"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="18sp" />
 
                             <Space
                                 android:layout_width="15dp"
@@ -352,10 +352,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/fredoka_medium"
-                                android:text="Free drink"
+                                android:text="Advanced"
                                 android:layout_gravity="center"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="18sp" />
 
                         </LinearLayout>
 
@@ -370,10 +370,10 @@
                             android:orientation="horizontal">
 
                             <LinearLayout
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:layout_width="50dp"
+                                android:layout_height="50dp"
                                 android:layout_gravity="center"
-                                android:background="@drawable/tea_cup_icon">
+                                android:background="@drawable/badge_purple">
 
                             </LinearLayout>
 
@@ -386,10 +386,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/fredoka"
-                                android:text="Level 12"
+                                android:text="Level 30"
                                 android:layout_gravity="center"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="18sp" />
 
                             <Space
                                 android:layout_width="15dp"
@@ -400,10 +400,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/fredoka_medium"
-                                android:text="1 free drink per month"
+                                android:text="Expert"
                                 android:layout_gravity="center"
                                 android:textColor="@color/black"
-                                android:textSize="13sp" />
+                                android:textSize="18sp" />
 
                         </LinearLayout>
 
@@ -411,49 +411,6 @@
                             android:layout_width="match_parent"
                             android:layout_height="25dp"/>
 
-                        <LinearLayout
-                            android:layout_width="300dp"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:orientation="horizontal">
-
-                            <LinearLayout
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/medal_icon">
-
-                            </LinearLayout>
-
-                            <Space
-                                android:layout_width="15dp"
-                                android:layout_height="match_parent"/>
-
-                            <TextView
-                                android:id="@+id/textView31"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/fredoka"
-                                android:text="Level 13"
-                                android:layout_gravity="center"
-                                android:textColor="@color/black"
-                                android:textSize="13sp" />
-
-                            <Space
-                                android:layout_width="15dp"
-                                android:layout_height="match_parent"/>
-
-                            <TextView
-                                android:id="@+id/textView32"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/fredoka_medium"
-                                android:text="Golden Goal Prize"
-                                android:layout_gravity="center"
-                                android:textColor="@color/black"
-                                android:textSize="13sp" />
-
-                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 

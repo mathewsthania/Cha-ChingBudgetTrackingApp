@@ -279,35 +279,70 @@
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>
 
-    <!-- The Fixed Add Transactions Floating Add Button -->
+    <!-- Container for multiple FABs -->
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/addTransactionsButton"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_marginBottom="30dp"
         android:layout_marginEnd="20dp"
-        android:background="@drawable/home_add_expense_button_background"
-        android:clickable="true"
-        android:focusable="true">
+        android:layout_marginBottom="30dp">
 
-        <LinearLayout
-            android:id="@+id/linearLayout4"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:background="@drawable/plus_icon_white"
-            android:orientation="vertical"
+        <!-- NEW FAB - e.g., Assistant Bot -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/assistantButton"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginBottom="80dp"
+            android:background="@drawable/home_category_background_purple"
+            android:clickable="true"
+            android:focusable="true"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:foreground="?attr/selectableItemBackground"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <LinearLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:background="@drawable/chaching_chatbot"
+                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- Existing FAB - Add Transaction -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/addTransactionsButton"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/home_add_expense_button_background"
+            android:clickable="true"
+            android:focusable="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <LinearLayout
+                android:id="@+id/linearLayout4"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:background="@drawable/plus_icon_white"
+                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <nl.dionsegijn.konfetti.xml.KonfettiView
         android:id="@+id/konfettiView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="818dp"
         android:layout_gravity="center" />
 </FrameLayout>
     <!-- ******************************************************** End of File ******************************************************** -->

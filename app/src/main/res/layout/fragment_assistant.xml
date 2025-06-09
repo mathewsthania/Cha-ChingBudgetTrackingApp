@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp"
+    android:background="@drawable/chatbot_background_rounded"
+    android:elevation="12dp"
+    android:layout_margin="16dp"
+    android:clipToPadding="false">
+
+    <!-- Bot Title -->
+    <TextView
+        android:id="@+id/chatBotTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Chaching Bot"
+        android:textSize="24sp"
+        android:textColor="@color/white"
+        android:fontFamily="@font/fredoka_semibold"
+        android:layout_gravity="center_horizontal"
+        android:paddingBottom="4dp" />
+
+    <!-- Chat messages -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/chatRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:padding="4dp" />
+
+    <!-- User input -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:layout_marginTop="12dp">
+
+        <EditText
+            android:id="@+id/inputEditText"
+            android:layout_width="0dp"
+            android:layout_height="45dp"
+            android:layout_weight="1"
+            android:hint="Type"
+            android:backgroundTint="#915CFF"
+            android:textColorHint="#915CFF"
+            android:padding="10dp"
+            android:textColor="@color/white"
+            android:fontFamily="@font/fredoka_regular"
+            android:background="@drawable/chat_input_background" />
+
+        <Button
+            android:id="@+id/sendButton"
+            android:layout_width="wrap_content"
+            android:layout_height="45dp"
+            android:fontFamily="@font/fredoka_medium"
+            android:text="Send"
+            android:backgroundTint="#915CFF"
+            android:textColor="@android:color/white"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+</LinearLayout>
