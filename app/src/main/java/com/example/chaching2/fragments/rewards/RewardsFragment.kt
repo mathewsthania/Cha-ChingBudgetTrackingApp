@@ -88,6 +88,9 @@ class RewardsFragment : Fragment() {
                     .document("progress")
 
                 rewardsRef.get().addOnSuccessListener { snapshot ->
+
+                    if (!isAdded) return@addOnSuccessListener
+
                     val prefs = requireContext().getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
                     val prevLevel = prefs.getInt("cached_level", 1)
                     val points = snapshot.getLong("points") ?: 0
@@ -95,7 +98,7 @@ class RewardsFragment : Fragment() {
 
                     if (level > prevLevel) {
                         showLevelUpDialog(level) // 🔥 Show the level-up popup
-                        prefs.edit().putInt("cached_level", level).apply() // 🔁 Update stored level
+                        prefs.edit().putInt("cached_level", level).apply()
                     }
 
                     levelLabel.text = "Level $level"

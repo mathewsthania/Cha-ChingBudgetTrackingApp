@@ -45,6 +45,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import android.os.Handler
+import android.os.Looper
+
 
 
 /** The MainActivity is the central and the only activity in the app.
@@ -60,47 +63,48 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        //method used to clear local firestore cache
-       /* FirebaseFirestore.getInstance().clearPersistence()
+        FirebaseFirestore.getInstance().clearPersistence()
             .addOnSuccessListener {
                 Log.d("Firestore", "Local persistence cache cleared")
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Failed to clear cache", e)
-            }*/
+            }
 
-        // loads shared preferences to determine the users state
         val prefs = getSharedPreferences("user_prefs", MODE_PRIVATE)
-        val isFirstTime = prefs.getBoolean("is_first_time", true) // if user is a first-time user
-        val isLoggedIn = prefs.getBoolean("is_logged_in", false) // if user is logged in
+        val isFirstTime = prefs.getBoolean("is_first_time", true)
+        val isLoggedIn = prefs.getBoolean("is_logged_in", false)
 
-        // this if else, decides which fragment to show based on the users state
         if (isFirstTime) {
-            // shows welcome page for first time users
             supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, WelcomePageFragment())
                 .commit()
         } else if (isLoggedIn) {
             val userId = FirebaseAuth.getInstance().currentUser?.uid
             if (userId != null) {
-                updateUserStreak(userId)
-                checkZeroSpendStreakChallenge(userId)
-                checkAndShowDailySpinner(userId)
+                // Initialize user data first
+                initializeUserData(userId)
+
+                // Delay to allow Firestore to create any missing documents
+                Handler(Looper.getMainLooper()).postDelayed({
+                    updateUserStreak(userId)
+                    checkZeroSpendStreakChallenge(userId)
+                    checkAndShowDailySpinner(userId)
+
+                    // Then go to home
+                    setUpNavigation()
+                    setSelectedTab(NavBarTabs.HOME)
+                    showNavigation(true)
+                }, 700)
             }
-
-            // if user is just logging in, it shows the home page + the navigation bar
-            setUpNavigation()
-            setSelectedTab(NavBarTabs.HOME)
-            showNavigation(show = true)
-
         } else {
-            // if the user is not logged in, it will show the sign-in Page
             supportFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, SignInFragment())
                 .commit()
             showNavigation(show = false)
         }
     }
+
 
     // method that controls the visibility of the bottom navigation bar
     fun showNavigation(show: Boolean) {
@@ -248,20 +252,35 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.getDrawable(this, backgroundRes)
     }
 
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "ChaChing Reminders"
-            val description = "Daily reminders for expenses, income, and rewards"
-            val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel("cha_ching_channel", name, importance).apply {
-                this.description = description
-            }
+    private fun initializeUserData(uid: String) {
+        val db = FirebaseFirestore.getInstance()
+        val today = LocalDate.now().toString()
 
-            val notificationManager: NotificationManager =
-                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+        val streakRef = db.collection("user_streaks").document(uid)
+        val rewardsRef = db.collection("users").document(uid)
+            .collection("rewards").document("progress")
+
+        streakRef.get().addOnSuccessListener { doc ->
+            if (!doc.exists()) {
+                streakRef.set(mapOf(
+                    "currentStreak" to 1,
+                    "lastUpdated" to today
+                ))
+            }
+        }
+
+        rewardsRef.get().addOnSuccessListener { doc ->
+            if (!doc.exists()) {
+                rewardsRef.set(mapOf(
+                    "points" to 0,
+                    "level" to 1,
+                    "last_spin_date" to ""  // forces spinner to show
+                ))
+            }
         }
     }
+
+
 
     private fun showStreakDialog(streakCount: Int) {
         val dialogView = LayoutInflater.from(this).inflate(R.layout.streak_dialog, null)

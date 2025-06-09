@@ -17,7 +17,7 @@
         <LinearLayout
             android:id="@+id/topNavBar"
             android:layout_width="match_parent"
-            android:layout_height="130dp"
+            android:layout_height="87dp"
             android:background="@drawable/round_shape_top_nav"
             android:orientation="vertical" />
 

@@ -10,13 +10,20 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.Toast
 import androidx.core.animation.doOnEnd
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class SpinnerWheelView(context: Context, attrs: AttributeSet) : View(context, attrs) {
+
+    private var lastAngle = 0f
+    private var isSpinning = false
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -86,11 +93,54 @@ class SpinnerWheelView(context: Context, attrs: AttributeSet) : View(context, at
             invalidate()
         }
         animator.doOnEnd {
-            val finalAngleNormalized = rotationAngle % 360
-            val landedSegmentIndex = ((segments.size - (finalAngleNormalized / segmentAngle).toInt()) % segments.size)
+            val pointerAngle = (rotationAngle - 90 + 360) % 360
+            val landedSegmentIndex = (pointerAngle / segmentAngle).toInt()
             val reward = segments[landedSegmentIndex].first.toInt()
             onResult(reward)
         }
         animator.start()
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (isSpinning) return false // block while animating
+
+        when (event.action) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                val x = event.x - width / 2
+                val y = event.y - height / 2
+                val angle = Math.toDegrees(atan2(y.toDouble(), x.toDouble())).toFloat()
+                if (event.action == MotionEvent.ACTION_MOVE) {
+                    val delta = angle - lastAngle
+                    rotationAngle = (rotationAngle + delta) % 360
+                    invalidate()
+                }
+                lastAngle = angle
+            }
+
+            MotionEvent.ACTION_UP -> {
+                // Snap to nearest segment
+                val segmentAngle = 360f / segments.size
+                val normalizedAngle = (rotationAngle % 360 + 360) % 360
+                val nearestSegmentIndex = ((segments.size - (normalizedAngle / segmentAngle).roundToInt()) % segments.size).toInt()
+                val snappedAngle = segmentAngle * (segments.size - nearestSegmentIndex)
+
+                val animator = ObjectAnimator.ofFloat(this, "rotationAngle", rotationAngle, snappedAngle)
+                animator.duration = 500
+                animator.interpolator = DecelerateInterpolator()
+                animator.addUpdateListener {
+                    rotationAngle = it.animatedValue as Float % 360
+                    invalidate()
+                }
+                animator.doOnEnd {
+                    val reward = segments[nearestSegmentIndex].first.toInt()
+                    Toast.makeText(context, "You won $reward points!", Toast.LENGTH_SHORT).show()
+                    // Optional: trigger callback or update points
+                }
+                isSpinning = true
+                animator.start()
+                postDelayed({ isSpinning = false }, 600) // re-enable interaction after animation
+            }
+        }
+        return true
     }
 }

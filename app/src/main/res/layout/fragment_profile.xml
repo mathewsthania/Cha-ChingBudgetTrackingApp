@@ -93,7 +93,7 @@
     <!-- Scrollable Profile Details -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/profileNestedScrollView"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:fillViewport="true"
         app:layout_constraintTop_toBottomOf="@id/editProfile"
@@ -105,14 +105,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="70dp"
             android:orientation="vertical"
-            android:paddingTop="16dp"
+            android:paddingTop="70dp"
             android:paddingBottom="16dp">
 
             <!-- Name Field -->
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"
@@ -151,7 +151,7 @@
 
             <!-- Surname Field -->
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"
@@ -190,7 +190,7 @@
 
             <!-- Username Field -->
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"
@@ -229,7 +229,7 @@
 
             <!-- Birth Field -->
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"
@@ -267,7 +267,7 @@
             <Space android:layout_width="match_parent" android:layout_height="20dp" />
 
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"
@@ -304,7 +304,7 @@
 
             <!-- Gender Field -->
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"
@@ -343,7 +343,7 @@
 
             <!-- Gender Field -->
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"
@@ -379,7 +379,7 @@
 
             <!-- Gender Field -->
             <LinearLayout
-                android:layout_width="382dp"
+                android:layout_width="350dp"
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:background="@drawable/profile_textbox"

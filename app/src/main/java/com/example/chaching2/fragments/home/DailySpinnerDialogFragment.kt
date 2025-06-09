@@ -7,17 +7,15 @@ import android.icu.text.SimpleDateFormat
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.fragment.app.DialogFragment
 import com.example.chaching2.R
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Date
 import java.util.Locale
+import android.widget.Toast
 
 // TODO: Rename parameter arguments, choose names that match
 // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -41,13 +39,12 @@ class DailySpinnerDialogFragment : DialogFragment() {
         val wheel = view.findViewById<SpinnerWheelView>(R.id.spinnerWheel)
 
         spinButton.setOnClickListener {
-            val reward = pointOptions.random()
-            val rotation = (360 * 5) + (reward * 6) // Simulated spin
-            wheel.animate().rotationBy(rotation.toFloat()).setDuration(2000).start()
-
             spinButton.isEnabled = false
-            addPointsToUser(reward)
-            saveSpinnerDate()
+            wheel.spinWheel { reward ->
+                addPointsToUser(reward)
+                saveSpinnerDate()
+                Toast.makeText(requireContext(), "You won $reward points!", Toast.LENGTH_SHORT).show()
+            }
         }
 
         return AlertDialog.Builder(requireContext())

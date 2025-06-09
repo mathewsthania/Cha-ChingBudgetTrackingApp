@@ -50,7 +50,7 @@
                 android:layout_width="306dp"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/fredoka"
-                android:text="Stay on top of your finances! Turn on notifications to get helpful reminders and alerts about your rewards and activity!"
+                android:text="Stay on top of your finances! Turn on notifications to get helpful reminders and alerts about rewards and more!"
                 android:textAlignment="center"
                 android:textSize="20sp" />
 
@@ -65,7 +65,7 @@
 
                 <Button
                     android:id="@+id/yes_button"
-                    android:layout_width="146dp"
+                    android:layout_width="132dp"
                     android:layout_height="wrap_content"
                     android:backgroundTint="#9CED9C"
                     android:fontFamily="@font/fredoka_medium"
@@ -78,7 +78,7 @@
 
                 <Button
                     android:id="@+id/cancel_button"
-                    android:layout_width="146dp"
+                    android:layout_width="132dp"
                     android:layout_height="wrap_content"
                     android:backgroundTint="#8F8F8F"
                     android:fontFamily="@font/fredoka_medium"

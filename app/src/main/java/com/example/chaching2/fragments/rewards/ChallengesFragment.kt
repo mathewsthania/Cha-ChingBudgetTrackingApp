@@ -99,13 +99,12 @@ class ChallengesFragment : Fragment() {
             .collection("rewards").document("progress")
 
         rewardsRef.addSnapshotListener { doc, error ->
-            if (error != null || doc == null || !doc.exists()) {
-                Toast.makeText(requireContext(), "Failed to load challenges", Toast.LENGTH_SHORT)
-                    .show()
+            if (error != null) {
+                Toast.makeText(requireContext(), "Failed to load challenges", Toast.LENGTH_SHORT).show()
                 return@addSnapshotListener
             }
 
-            val dataMap = doc.data ?: emptyMap()
+            val dataMap = doc?.data ?: emptyMap()
 
             tempChallenges.forEach {
                 it.isCompleted = dataMap[it.keyPrefix] == true

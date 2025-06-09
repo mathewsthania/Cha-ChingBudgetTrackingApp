@@ -19,7 +19,7 @@
             android:layout_margin="0dp"
             android:layout_height="140dp"
             app:cardBackgroundColor="@color/bluebackgroundcolour"
-            app:cardCornerRadius="40dp"
+
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -39,14 +39,14 @@
                     android:orientation="horizontal">
 
                     <Space
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
+                        android:layout_width="12dp"
+                        android:layout_height="wrap_content" />
 
                     <ImageButton
                         android:id="@+id/backbutton_transaction"
                         android:layout_width="52dp"
                         android:layout_height="50dp"
+                        android:layout_marginStart="5dp"
                         android:layout_gravity="center_vertical"
                         android:background="@null"
                         android:scaleType="fitCenter"
@@ -55,9 +55,8 @@
                         app:srcCompat="@drawable/arrow_circle_white" />
 
                     <Space
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1" />
+                        android:layout_width="20dp"
+                        android:layout_height="match_parent" />
 
                     <TextView
                         android:id="@+id/addTransactionHeading"
@@ -65,6 +64,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal|center_vertical"
                         android:fontFamily="@font/fredoka"
+                        android:paddingStart="15dp"
                         android:text="Select Category"
                         android:textColor="#FCFFFFFF"
                         android:textSize="30sp" />
@@ -97,7 +97,7 @@
                         android:id="@+id/housing_card"
                         android:layout_width="150dp"
                         android:layout_height="150dp"
-                        android:layout_marginStart="45dp"
+                        android:layout_marginStart="25dp"
                         android:layout_marginTop="0dp"
                         android:animateLayoutChanges="false"
                         app:cardBackgroundColor="@color/bluebackgroundcolour"
@@ -194,7 +194,7 @@
                         android:id="@+id/transport_card"
                         android:layout_width="150dp"
                         android:layout_height="150dp"
-                        android:layout_marginStart="45dp"
+                        android:layout_marginStart="25dp"
                         android:layout_marginTop="0dp"
                         app:cardBackgroundColor="@color/bluebackgroundcolour"
                         app:cardCornerRadius="30dp">
@@ -289,7 +289,7 @@
                         android:id="@+id/savings_card"
                         android:layout_width="150dp"
                         android:layout_height="150dp"
-                        android:layout_marginStart="45dp"
+                        android:layout_marginStart="25dp"
                         android:layout_marginTop="0dp"
                         app:cardBackgroundColor="@color/bluebackgroundcolour"
                         app:cardCornerRadius="30dp">
@@ -382,7 +382,7 @@
                         android:id="@+id/ent_leis_card"
                         android:layout_width="150dp"
                         android:layout_height="150dp"
-                        android:layout_marginStart="45dp"
+                        android:layout_marginStart="25dp"
                         android:layout_marginTop="0dp"
                         app:cardBackgroundColor="@color/bluebackgroundcolour"
                         app:cardCornerRadius="30dp">
