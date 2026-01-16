@@ -36,6 +36,7 @@ class ChatAdapter(
         }
     }
 
+    // binder
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val message = messages[position]
         if (holder is UserViewHolder) {
