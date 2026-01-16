@@ -1,4 +1,4 @@
-1# **Cha-Ching – Budget Tracking App!**
+## **Cha-Ching – Budget Tracking App!**
 <br>
 
 *A modern Android budgeting app designed to help users take control of their finances.*
