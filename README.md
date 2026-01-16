@@ -16,7 +16,7 @@ Unlike other apps, Cha-Ching provides a more personalised experience by allowing
 
 <br>
 
-## 📲 **Features**
+## **Features**
 ## User Authentication
 - Secure and reliable user sign-up and login using Firebase Authentication:
 - Email and password login
@@ -99,7 +99,7 @@ Unlike other apps, Cha-Ching provides a more personalised experience by allowing
 
 <br>
 
-## 📲 **Own Features**
+## **Own Features**
 ## Home Screen Widget
 Quick access to key financial info right from the home screen. View your remaining
 budget at a glance with a privacy toggle to hide and reveal it with ease.
@@ -130,17 +130,12 @@ challenges
 <br>
 
 ## Tech Stack
-[![Kotlin](https://img.shields.io/badge/Kotlin-0095D5?style=for-the-
-badge&amp;logo=kotlin&amp;logoColor=white)](https://kotlinlang.org/)
-[![Firebase](https://img.shields.io/badge/Firebase-ffca28?style=for-the-
-badge&amp;logo=firebase&amp;logoColor=black)](https://firebase.google.com/)
-[![Firestore](https://img.shields.io/badge/Firestore-FFCA28?style=for-the-
-badge&amp;logo=firebase&amp;logoColor=black)](https://firebase.google.com/docs/firestore)
-[![Android Studio](https://img.shields.io/badge/Android%20Studio-3DDC84?style=for-
-the-badge&amp;logo=android-
-studio&amp;logoColor=white)](https://developer.android.com/studio)
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-
-badge&amp;logo=github&amp;logoColor=white)](https://github.com/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-0095D5?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)  
+[![Firebase](https://img.shields.io/badge/Firebase-ffca28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)  
+[![Firestore](https://img.shields.io/badge/Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/docs/firestore)  
+[![Android Studio](https://img.shields.io/badge/Android%20Studio-3DDC84?style=for-the-badge&logo=android-studio&logoColor=white)](https://developer.android.com/studio)  
+[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/)
+
 
 - Kotlin: Primary programming language
 - Android Studio: IDE (Compiler)
@@ -149,7 +144,7 @@ badge&amp;logo=github&amp;logoColor=white)](https://github.com/)
 
 <br>
 
-## 💻 **How to Use the App**
+## **How to Use the App**
 *Follow these simple steps to set up and run the Cha-Ching app on your computer*
 1. **Clone the repository**__
    [https://github.com/zimkhitha-s/ChaChing.git]
@@ -186,15 +181,15 @@ badge&amp;logo=github&amp;logoColor=white)](https://github.com/)
 ![chaching1](https://github.com/user-attachments/assets/3371edd0-96b5-4c9d-b898-3114b603948d)
 <br>
 
-## **Exciting Features*
-![chaching1](https://github.com/user-attachments/assets/a2dd13cb-8e33-434d-bc11-9b367fe20b4e)
+## **Exciting Features**
+<img width="4947" height="5063" alt="Coffee App Youtube Header (3)" src="https://github.com/user-attachments/assets/b2f0a1b7-0ca8-4af3-9966-8279440c09ea" />
 
 
-## **Youtube link:*
+## **Youtube link:**
 https://youtu.be/Rz3QZJ16EeQ?si=UOH1skpC9DZUg4Lc 
 
 
-## 👥 **Collaborators**
+## **Collaborators**
 - **Zimkhitha Sasanti**
 - **Thania Mathews** 
 - **Keenia Geemooi**
